@@ -19,5 +19,6 @@ dependencies:
       - python-dotenv==1.0.1
       - opencv-python-headless==4.10.0.84
       - ultralytics==8.2.103
+      - lapx==0.13.1
       - werkzeug==3.0.3
       - requests==2.32.3

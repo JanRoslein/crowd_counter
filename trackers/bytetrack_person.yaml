@@ -1,0 +1,14 @@
+# ByteTrack tuned for person tracking in FPV drone footage.
+# Ultralytics' stock bytetrack.yaml ships track_high_thresh=0.5 / new_track_thresh=0.6,
+# which silently drop lower-confidence person detections (common for small/aerial people)
+# before any track is created. Lower thresholds match the app's CONFIDENCE (default 0.25)
+# so detections reach the tracker; a longer buffer keeps IDs across short occlusions
+# and rapid camera motion. Counting still requires tracks whose bbox center enters the ROI.
+tracker_type: bytetrack # tracker type, ['botsort', 'bytetrack']
+track_high_thresh: 0.25 # threshold for the first association
+track_low_thresh: 0.1 # threshold for the second association
+new_track_thresh: 0.3 # threshold to init new track if the detection does not match any tracks
+track_buffer: 60 # number of frames to keep lost tracks (stock default: 30)
+match_thresh: 0.8 # threshold for matching tracks
+fuse_score: false # match on IoU only; raw detection confidence already gated upstream
+# min_box_area: 10  # threshold for min box areas(for tracker evaluation, not used for now)

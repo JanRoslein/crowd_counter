@@ -46,6 +46,16 @@ conda activate crowd-counter
 
 The env includes Python 3.11, ffmpeg, and the app dependencies. For GPU inference, install the appropriate PyTorch build for your CUDA version (see pytorch.org) after activating the env.
 
+**CPU-only inference:** make sure a CPU PyTorch build is installed (no CUDA needed). Either create the env without GPU PyTorch and run:
+
+```bash
+conda activate crowd-counter
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt numpy==1.26.4
+```
+
+or simply rely on CPU execution — Ultralytics falls back to CPU when `torch.cuda.is_available()` is `False`. Uninstall `opencv-python` in favor of `opencv-python-headless` if both got installed. The pipeline runs on CPU; it is just slower (roughly 0.4 s/frame at 1440p on a typical 8-core machine).
+
 ## 2) Model weights (local)
 
 Download the detector weights once into `weights/` (required before running analysis):
@@ -112,8 +122,10 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 
 ## Counting rule
 
-- **Unique in area:** a person track is counted once when its center point enters the marked polygon (first entry). This avoids double-counting the same person.
+- **Unique in area:** a person track is counted once when its center point enters the marked polygon (first entry). This avoids double-counting the same person. Only people whose tracked center point falls inside the marked area count; people outside the selected area are ignored (they are still shown in the annotated video in grey).
 - **Max in area at once:** peak number of tracked people inside the area in a single frame.
+- **Area selection:** any 4-point polygon (not just a rectangle); points are normalized to the video frame, so ROI works at any resolution.
+- **Tracker:** ByteTrack with a shipped person-tuned config `trackers/bytetrack_person.yaml`. Stock Ultralytics `bytetrack.yaml` ships `track_high_thresh=0.5` / `new_track_thresh=0.6`, which can silently drop lower-confidence person detections (common in FPV/aerial footage) before any track is created; the shipped config lowers thresholds (`track_high_thresh=0.25`, `new_track_thresh=0.3`, `track_low_thresh=0.1`, `track_buffer=60`, `fuse_score=false`) to match `CONFIDENCE=0.25`. Override with `TRACKER_CONFIG` (e.g. `bytetrack.yaml`, `botsort.yaml`, or a custom YAML path).
 - Counts are assistive; verify critical numbers manually.
 
 ## Notes / limits

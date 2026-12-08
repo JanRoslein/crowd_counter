@@ -6,6 +6,9 @@ from typing import Callable, List, Optional
 import cv2
 import numpy as np
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_TRACKER = str(REPO_ROOT / "trackers" / "bytetrack_person.yaml")
+
 
 @dataclass
 class AnalysisResult:
@@ -23,7 +26,8 @@ def _point_in_polygon(point, polygon: np.ndarray) -> bool:
 
 
 def _draw_roi(frame, polygon_px: np.ndarray):
-    pts = polygon_px.reshape((-1, 1, 2))
+    # OpenCV drawing functions require int32 pixel coordinates; polygon_px is float32.
+    pts = np.round(polygon_px).astype(np.int32).reshape((-1, 1, 2))
     overlay = frame.copy()
     cv2.fillPoly(overlay, [pts], (0, 120, 255))
     cv2.addWeighted(overlay, 0.18, frame, 0.82, 0, frame)
@@ -39,7 +43,7 @@ def run_analysis(
     output_video_path: str,
     output_json_path: str,
     model_path: str,
-    tracker: str = "bytetrack.yaml",
+    tracker: str = DEFAULT_TRACKER,
     conf: float = 0.25,
     iou: float = 0.45,
     progress_cb: Optional[Callable[[int], None]] = None,
