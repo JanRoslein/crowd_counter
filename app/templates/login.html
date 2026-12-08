@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sign in - Crowd Counter{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-card card">
+    <p class="eyebrow">Secure access</p>
+    <h1>Sign in</h1>
+    <p class="muted">Sign in to upload drone footage and review people counts.</p>
+    <form method="post" class="form-stack">
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" required autocomplete="username" placeholder="Enter your username">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    </form>
+    <p class="auth-alt">No account? <a href="{{ url_for('main.register') }}">Create one</a></p>
+  </div>
+  <div class="auth-aside">
+    <h2>Built for clear, fast field review</h2>
+    <ul class="checklist">
+      <li>Upload FPV drone video.</li>
+      <li>Mark the area to monitor.</li>
+      <li>Get an automatic people count and tracked video.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+name: crowd-counter
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - ffmpeg
+  - numpy=1.26.4
+  - pip:
+      - flask==3.0.3
+      - flask-login==0.6.3
+      - flask-sqlalchemy==3.1.1
+      - psycopg2-binary==2.9.9
+      - celery[redis]==5.4.0
+      - redis==5.0.8
+      - gunicorn==22.0.0
+      - python-dotenv==1.0.1
+      - opencv-python-headless==4.10.0.84
+      - ultralytics==8.2.103
+      - werkzeug==3.0.3
+      - requests==2.32.3

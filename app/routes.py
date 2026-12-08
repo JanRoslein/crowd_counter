@@ -1,0 +1,219 @@
+import json
+import os
+import uuid
+from pathlib import Path
+
+from flask import (
+    Blueprint,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
+from flask_login import current_user, login_required, login_user, logout_user
+from werkzeug.utils import secure_filename
+
+from . import db
+from .models import AnalysisJob, User
+
+main_bp = Blueprint("main", __name__)
+
+
+def _allowed_file(filename: str) -> bool:
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+    return ext in current_app.config["ALLOWED_EXTENSIONS"]
+
+
+def _parse_roi(raw: str):
+    try:
+        data = json.loads(raw)
+    except Exception as exc:
+        raise ValueError("ROI data is not valid JSON.") from exc
+    if not isinstance(data, list) or len(data) != 4:
+        raise ValueError("ROI must contain exactly 4 points.")
+    points = []
+    for p in data:
+        if not isinstance(p, dict) or "x" not in p or "y" not in p:
+            raise ValueError("Each ROI point must have x and y.")
+        x = float(p["x"])
+        y = float(p["y"])
+        if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0):
+            raise ValueError("ROI coordinates must be between 0 and 1.")
+        points.append({"x": x, "y": y})
+    # reject degenerate/zero-area quads
+    area = 0.0
+    for i in range(4):
+        j = (i + 1) % 4
+        area += points[i]["x"] * points[j]["y"] - points[j]["x"] * points[i]["y"]
+    if abs(area) < 1e-5:
+        raise ValueError("ROI area is too small or points are collinear.")
+    return points
+
+
+@main_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        confirm = request.form.get("confirm") or ""
+
+        if len(username) < 3:
+            flash("Username must be at least 3 characters.", "error")
+        elif len(password) < 6:
+            flash("Password must be at least 6 characters.", "error")
+        elif password != confirm:
+            flash("Passwords do not match.", "error")
+        elif User.query.filter_by(username=username).first():
+            flash("That username is already taken.", "error")
+        else:
+            user = User(username=username)
+            user.set_password(password)
+            db.session.add(user)
+            db.session.commit()
+            login_user(user)
+            flash("Account created. Welcome.", "success")
+            return redirect(url_for("main.index"))
+    return render_template("register.html")
+
+
+@main_bp.route("/login", methods=["GET", "POST"])
+def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("main.index"))
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip()
+        password = request.form.get("password") or ""
+        user = User.query.filter_by(username=username).first()
+        if user and user.check_password(password):
+            login_user(user)
+            next_url = request.args.get("next")
+            return redirect(next_url or url_for("main.index"))
+        flash("Invalid username or password.", "error")
+    return render_template("login.html")
+
+
+@main_bp.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    logout_user()
+    flash("Signed out.", "success")
+    return redirect(url_for("main.login"))
+
+
+@main_bp.route("/")
+@login_required
+def index():
+    jobs = (
+        AnalysisJob.query.filter_by(user_id=current_user.id)
+        .order_by(AnalysisJob.created_at.desc())
+        .limit(20)
+        .all()
+    )
+    return render_template(
+        "index.html",
+        jobs=jobs,
+        allowed_extensions=sorted(current_app.config["ALLOWED_EXTENSIONS"]),
+        max_mb=current_app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024),
+    )
+
+
+@main_bp.route("/upload", methods=["POST"])
+@login_required
+def upload():
+    file = request.files.get("video")
+    roi_raw = request.form.get("roi") or ""
+
+    if not file or not file.filename:
+        flash("Please choose a video file.", "error")
+        return redirect(url_for("main.index"))
+    if not _allowed_file(file.filename):
+        flash("Unsupported file type. Please upload a common video format (mp4/mov/avi/mkv/webm).", "error")
+        return redirect(url_for("main.index"))
+    try:
+        roi_points = _parse_roi(roi_raw)
+    except ValueError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("main.index"))
+
+    original = secure_filename(file.filename)
+    ext = original.rsplit(".", 1)[-1].lower()
+    stored = f"{uuid.uuid4().hex}.{ext}"
+    upload_path = Path(current_app.config["UPLOAD_DIR"]) / stored
+    file.save(upload_path)
+
+    job = AnalysisJob(
+        user_id=current_user.id,
+        original_filename=original,
+        stored_filename=stored,
+        roi_json=json.dumps(roi_points),
+        status="queued",
+        progress=0,
+    )
+    db.session.add(job)
+    db.session.commit()
+
+    # Import here to avoid circular import at app startup
+    from .tasks import process_video_job
+
+    process_video_job.delay(job.id)
+
+    flash("Video uploaded. Analysis has started.", "success")
+    return redirect(url_for("main.job_detail", job_id=job.id))
+
+
+@main_bp.route("/jobs/<int:job_id>")
+@login_required
+def job_detail(job_id: int):
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    roi = json.loads(job.roi_json)
+    return render_template("job.html", job=job, roi=roi)
+
+
+@main_bp.route("/jobs/<int:job_id>/status")
+@login_required
+def job_status(job_id: int):
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    return {
+        "id": job.id,
+        "status": job.status,
+        "progress": job.progress,
+        "error_message": job.error_message,
+        "unique_count": job.unique_count,
+        "max_concurrent_in_area": job.max_concurrent_in_area,
+        "result_video_url": url_for("main.job_result_video", job_id=job.id) if job.result_video_filename else None,
+        "result_json_url": url_for("main.job_result_json", job_id=job.id) if job.result_json_filename else None,
+        "completed": job.status in {"completed", "failed"},
+    }
+
+
+@main_bp.route("/jobs/<int:job_id>/result/video")
+@login_required
+def job_result_video(job_id: int):
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    if not job.result_video_filename:
+        return "Result not ready", 404
+    return send_from_directory(current_app.config["RESULT_DIR"], job.result_video_filename, as_attachment=False)
+
+
+@main_bp.route("/jobs/<int:job_id>/result/json")
+@login_required
+def job_result_json(job_id: int):
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    if not job.result_json_filename:
+        return "Result not ready", 404
+    return send_from_directory(current_app.config["RESULT_DIR"], job.result_json_filename, as_attachment=True)
+
+
+@main_bp.route("/jobs/<int:job_id>/upload/video")
+@login_required
+def job_upload_video(job_id: int):
+    # Serves the normalized (or original) video for preview in the UI
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    filename = job.normalized_filename or job.stored_filename
+    directory = current_app.config["RESULT_DIR"] if job.normalized_filename else current_app.config["UPLOAD_DIR"]
+    return send_from_directory(directory, filename, as_attachment=False)

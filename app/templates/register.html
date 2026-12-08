@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Create account - Crowd Counter{% endblock %}
+{% block content %}
+<div class="auth-layout">
+  <div class="auth-card card">
+    <p class="eyebrow">New account</p>
+    <h1>Create account</h1>
+    <p class="muted">Create an account to start analyzing footage.</p>
+    <form method="post" class="form-stack">
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" required minlength="3" autocomplete="username" placeholder="Choose a username">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+      </label>
+      <label class="field">
+        <span>Confirm password</span>
+        <input type="password" name="confirm" required minlength="6" autocomplete="new-password" placeholder="Re-enter password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+  </div>
+  <div class="auth-aside">
+    <h2>What you can do</h2>
+    <ul class="checklist">
+      <li>Count unique people entering a marked area.</li>
+      <li>Track movement across frames with IDs.</li>
+      <li>Download the annotated result video and report.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

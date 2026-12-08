@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Crowd Counter{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('main.index') }}">
+        <span class="brand-mark">CC</span>
+        <span class="brand-name">Crowd Counter</span>
+      </a>
+      <div class="topbar-right">
+        {% if current_user.is_authenticated %}
+          <span class="user-label">Signed in as <strong>{{ current_user.username }}</strong></span>
+          <form method="post" action="{{ url_for('main.logout') }}" class="inline-form">
+            <button type="submit" class="btn btn-secondary btn-small">Sign out</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>For operational support use. Verify counts before reporting.</span>
+      <span class="muted">Video is processed locally on this system.</span>
+    </div>
+  </footer>
+</body>
+</html>
