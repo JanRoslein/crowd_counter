@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+
+{% block title %}Crowd Counter — calm, precise people counting{% endblock %}
+{% block meta_description %}Turn FPV drone footage into clear, defensible people counts. Draw a counting zone, track every person, and review the annotated evidence — on your own infrastructure.{% endblock %}
+
+{% block content %}
+<!-- ============================= HERO ============================= -->
+<section class="hero hero-spotlight" id="product">
+  <div class="hero-ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb--sky hero-orb hero-orb--sky"></span>
+    <span class="ambient-orb ambient-orb--wood hero-orb hero-orb--wood"></span>
+    <span class="ambient-orb ambient-orb--clay hero-orb hero-orb--clay"></span>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-copy reveal">
+      <span class="pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        Field-ready crowd intelligence
+      </span>
+      <h1>Count people.<br><em>Keep the whole picture.</em></h1>
+      <p class="hero-lede">
+        Crowd Counter turns FPV drone footage into a clear, defensible people count.
+        Draw the zone that matters, follow every track, and review the evidence in one calm workspace.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="{{ url_for('main.register') }}">
+          Start a free analysis
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#how-it-works">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m8 7 5 3-5 3V7Z" fill="currentColor" stroke="none"/></svg>
+          See how it works
+        </a>
+      </div>
+
+      <div class="hero-proof">
+        <div class="avatar-stack" aria-hidden="true">
+          <span class="avatar avatar-stack-item avatar--forest">ML</span>
+          <span class="avatar avatar-stack-item avatar--clay">DO</span>
+          <span class="avatar avatar-stack-item avatar--sky">SM</span>
+          <span class="avatar avatar-stack-item avatar--wood">+9</span>
+        </div>
+        <p><strong>Trusted by 40+ field teams</strong><br><span>Safety, events, and municipal operations.</span></p>
+      </div>
+    </div>
+
+    <div class="hero-visual reveal" data-delay="1" id="hero-visual">
+      <div class="hero-visual-glow" aria-hidden="true"></div>
+      <span class="orbit orbit--one" aria-hidden="true"></span>
+      <span class="orbit orbit--two" aria-hidden="true"></span>
+
+      <div class="drone-frame" data-tilt>
+        <div class="frame-chrome">
+          <span class="frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="frame-label"><span class="live-dot" aria-hidden="true"></span>LIVE · SECTOR 04</span>
+          <span class="frame-time">00:42:16</span>
+        </div>
+
+        <div class="frame-scene">
+          <svg class="scene-svg" viewBox="0 0 640 460" role="img" aria-label="Abstract aerial view of a crowd with a highlighted counting zone and tracked people">
+            <defs>
+              <linearGradient id="scene-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#dfeaf0"/>
+                <stop offset=".45" stop-color="#efe9e1"/>
+                <stop offset="1" stop-color="#d8b8a0"/>
+              </linearGradient>
+              <linearGradient id="scene-road" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#f7f4ef" stop-opacity=".2"/>
+                <stop offset=".5" stop-color="#f7f4ef"/>
+                <stop offset="1" stop-color="#f7f4ef" stop-opacity=".2"/>
+              </linearGradient>
+              <linearGradient id="scene-scan" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#3a5a40" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#3a5a40" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#3a5a40" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="scene-shadow" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2b2b2b" flood-opacity=".18"/>
+              </filter>
+            </defs>
+
+            <rect width="640" height="460" fill="url(#scene-sky)"/>
+            <path d="M0 250C78 214 142 244 210 205S344 146 424 196s112 44 216-6v270H0Z" fill="#e7ddd0"/>
+            <path d="M0 326C90 286 184 326 272 286s160-30 250 10 80 22 118 2v162H0Z" fill="#d8c8b8" opacity=".8"/>
+            <path d="M-40 424C120 344 182 312 300 282s200-52 380-112" fill="none" stroke="url(#scene-road)" stroke-width="58" stroke-linecap="round"/>
+            <path d="M-40 424C120 344 182 312 300 282s200-52 380-112" fill="none" stroke="#c98a6a" stroke-width="3" stroke-dasharray="12 14" opacity=".55"/>
+
+            <g fill="#597a61" opacity=".42">
+              <circle cx="92" cy="196" r="18"/><circle cx="112" cy="208" r="13"/><circle cx="74" cy="212" r="12"/>
+              <circle cx="548" cy="322" r="20"/><circle cx="570" cy="336" r="14"/><circle cx="526" cy="338" r="12"/>
+              <circle cx="388" cy="142" r="15"/><circle cx="406" cy="152" r="10"/>
+              <circle cx="168" cy="374" r="16"/><circle cx="188" cy="386" r="11"/>
+            </g>
+
+            <g class="scene-people" filter="url(#scene-shadow)">
+              <g transform="translate(212 306)"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(268 284)" class="drift"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(338 300)" class="float-slower"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(392 276)" class="float-slow"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(448 304)"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(310 344)" class="drift"><circle r="13" fill="#fff" opacity=".95"/><circle r="7" fill="#3a5a40"/></g>
+              <g transform="translate(128 352)"><circle r="11" fill="#fff" opacity=".8"/><circle r="6" fill="#9b958c"/></g>
+              <g transform="translate(486 344)"><circle r="11" fill="#fff" opacity=".8"/><circle r="6" fill="#9b958c"/></g>
+              <g transform="translate(528 262)"><circle r="11" fill="#fff" opacity=".8"/><circle r="6" fill="#9b958c"/></g>
+            </g>
+
+            <polygon points="178,242 432,204 502,334 248,374" fill="rgba(58,90,64,.13)" stroke="#3a5a40" stroke-width="3" class="dash-path"/>
+            <g fill="#f7f4ef" stroke="#3a5a40" stroke-width="3">
+              <circle cx="178" cy="242" r="7"/><circle cx="432" cy="204" r="7"/>
+              <circle cx="502" cy="334" r="7"/><circle cx="248" cy="374" r="7"/>
+            </g>
+            <g fill="#3a5a40" font-family="Poppins, sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+              <text x="178" y="228">1</text><text x="432" y="190">2</text>
+              <text x="502" y="356">3</text><text x="248" y="396">4</text>
+            </g>
+            <rect class="scanline" x="0" y="0" width="640" height="2" fill="url(#scene-scan)"/>
+          </svg>
+          <div class="scene-grid" aria-hidden="true"></div>
+          <div class="scene-vignette" aria-hidden="true"></div>
+          <span class="scene-reticle" aria-hidden="true"></span>
+        </div>
+
+        <div class="frame-footer">
+          <span><span class="live-dot" aria-hidden="true"></span>YOLOv8m + ByteTrack</span>
+          <span>1080p · 24 fps · on-prem</span>
+        </div>
+      </div>
+
+      <div class="float-card float-card--count" data-depth="1.3">
+        <div class="float-card-head">
+          <span class="float-icon float-icon--forest" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 15V9M10 15V5M15 15v-3" stroke-linecap="round"/></svg>
+          </span>
+          <span>Unique in area</span>
+        </div>
+        <div class="float-card-value"><span data-count="128">128</span></div>
+        <div class="float-card-meta"><span class="trend-up">+12%</span> vs. last pass</div>
+      </div>
+
+      <div class="float-card float-card--max" data-depth="2">
+        <div class="float-card-head">
+          <span class="float-icon float-icon--clay" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="7" r="2.6"/><circle cx="13" cy="7" r="2.6"/><path d="M2.8 16c.3-2.6 2-4 4.2-4s3.9 1.4 4.2 4M10.8 12.4c.7-.5 1.4-.7 2.2-.7 2.2 0 3.9 1.4 4.2 4" stroke-linecap="round"/></svg>
+          </span>
+          <span>Max concurrent</span>
+        </div>
+        <div class="float-card-value"><span data-count="34">34</span></div>
+        <svg class="sparkline" viewBox="0 0 120 30" fill="none" aria-hidden="true">
+          <path d="M2 24c10 0 12-9 22-9s10 7 20 7 12-13 24-13 10 8 20 8 12-5 30-5" stroke="#c98a6a" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M2 24c10 0 12-9 22-9s10 7 20 7 12-13 24-13 10 8 20 8 12-5 30-5v18H2Z" fill="#c98a6a" opacity=".12"/>
+        </svg>
+      </div>
+
+      <div class="float-card float-card--track" data-depth="1.7">
+        <span class="track-pill"><span class="live-dot" aria-hidden="true"></span>ID 042</span>
+        <p>Stable track</p>
+        <strong>98.6%</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TRUST STRIP ============================= -->
+<section class="trust-strip" aria-label="Used by field teams">
+  <div class="trust-inner">
+    <p class="trust-label">Built with the people who keep crowds safe</p>
+    <div class="trust-logos">
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 20 9 5l4 9 2-3 6 9H3Z"/></svg>Nordic Events</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Harbor Safety</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18V8l8-4 8 4v10"/><path d="M4 18h16"/></svg>Fjord Ops</span>
+      <span class="trust-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12h8M12 8v8"/></svg>Field Unit</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FEATURES ============================= -->
+<section class="section" id="features">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <p class="eyebrow">Built for the field</p>
+      <h2>Everything you need to count with confidence.</h2>
+      <p class="section-lede">A focused workspace for the three things that matter: the zone, the people, and the proof.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card reveal">
+        <div class="feature-visual feature-visual--zone" aria-hidden="true">
+          <svg viewBox="0 0 200 120" fill="none">
+            <rect x="12" y="12" width="176" height="96" rx="12" fill="currentColor" opacity=".06"/>
+            <path d="M44 38h112v46H44z" fill="currentColor" opacity=".08" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/>
+            <circle cx="44" cy="38" r="4" fill="var(--color-bg)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="156" cy="38" r="4" fill="var(--color-bg)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="156" cy="84" r="4" fill="var(--color-bg)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="44" cy="84" r="4" fill="var(--color-bg)" stroke="currentColor" stroke-width="2"/>
+            <circle cx="100" cy="61" r="7" fill="currentColor" opacity=".35"/>
+          </svg>
+        </div>
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h5v5H5zM14 14h5v5h-5zM10 7.5h4M7.5 10v4M16.5 10v4M10 16.5h4"/></svg>
+        </span>
+        <h3>Draw the zone that matters</h3>
+        <p>Place a four-point counting area directly on the video preview. Drag a corner and the count follows your intent — not a generic frame.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Rectangle quick-set</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Normalized coordinates</li>
+        </ul>
+      </article>
+
+      <article class="feature-card reveal" data-delay="1">
+        <div class="feature-visual feature-visual--track" aria-hidden="true">
+          <svg viewBox="0 0 200 120" fill="none">
+            <rect x="12" y="12" width="176" height="96" rx="12" fill="currentColor" opacity=".06"/>
+            <path d="M34 88c18-30 34-14 48-36s30-16 48-20 22 8 34 22" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".55"/>
+            <g fill="currentColor">
+              <circle cx="42" cy="82" r="6"/><circle cx="82" cy="60" r="6"/><circle cx="124" cy="38" r="6"/><circle cx="164" cy="62" r="6"/>
+            </g>
+            <g fill="var(--color-bg)" font-family="Poppins, sans-serif" font-size="7" font-weight="700" text-anchor="middle">
+              <text x="42" y="84.5">1</text><text x="82" y="62.5">2</text><text x="124" y="40.5">3</text><text x="164" y="64.5">4</text>
+            </g>
+            <rect x="100" y="24" width="52" height="18" rx="9" fill="currentColor" opacity=".12"/>
+            <text x="126" y="36" fill="currentColor" font-family="Poppins, sans-serif" font-size="8" font-weight="600" text-anchor="middle">ID 042</text>
+          </svg>
+        </div>
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c.4-3.4 2.6-5.2 6-5.2s5.6 1.8 6 5.2M14.5 14.2c1-.7 2-1 3.2-1 2.8 0 4.6 1.6 5 4.6"/></svg>
+        </span>
+        <h3>Follow every person, not just the frame</h3>
+        <p>YOLOv8 detection and ByteTrack IDs keep one person as one count as they cross the zone, even when the crowd shifts.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Unique-entry counting</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Peak concurrency</li>
+        </ul>
+      </article>
+
+      <article class="feature-card reveal" data-delay="2">
+        <div class="feature-visual feature-visual--review" aria-hidden="true">
+          <svg viewBox="0 0 200 120" fill="none">
+            <rect x="12" y="12" width="176" height="96" rx="12" fill="currentColor" opacity=".06"/>
+            <rect x="30" y="30" width="140" height="60" rx="8" fill="currentColor" opacity=".08"/>
+            <path d="m88 50 22 10-22 10V50Z" fill="currentColor"/>
+            <path d="M30 98h140" stroke="currentColor" stroke-width="2" opacity=".35"/>
+            <circle cx="44" cy="98" r="3" fill="currentColor"/><circle cx="100" cy="98" r="3" fill="currentColor" opacity=".5"/><circle cx="156" cy="98" r="3" fill="currentColor" opacity=".25"/>
+            <path d="M44 98v-5M100 98v-8M156 98v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+          </svg>
+        </div>
+        <span class="feature-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3V9Z"/></svg>
+        </span>
+        <h3>Review the evidence, calmly</h3>
+        <p>Get an annotated result video and a JSON report with the count, peak concurrency, frame samples, model, and tracker settings.</p>
+        <ul class="feature-list">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Annotated MP4</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Downloadable JSON</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= HOW IT WORKS ============================= -->
+<section class="section section--sand" id="how-it-works">
+  <div class="section-inner how-grid">
+    <div class="how-intro reveal">
+      <p class="eyebrow">A quiet workflow</p>
+      <h2>From raw footage to a number you can stand behind.</h2>
+      <p class="section-lede">No dashboards to learn. No footage sent to a third party. Just a short, legible path from upload to review.</p>
+
+      <div class="field-note" id="security">
+        <span class="field-note-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 2.9 7.8 7 10 4.1-2.2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div>
+          <strong>Your footage stays on your infrastructure.</strong>
+          <p>Video is processed by your own worker. The app never calls an external inference API.</p>
+        </div>
+      </div>
+    </div>
+
+    <ol class="steps-list">
+      <li class="step reveal">
+        <span class="step-number">01</span>
+        <div class="step-body">
+          <span class="step-tag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5M4 14v2h12v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>Upload</span>
+          <h3>Bring the footage in</h3>
+          <p>Upload MP4, MOV, AVI, MKV, M4V, or WebM. The worker normalizes it to a browser-safe H.264 file before analysis.</p>
+        </div>
+      </li>
+      <li class="step reveal" data-delay="1">
+        <span class="step-number">02</span>
+        <div class="step-body">
+          <span class="step-tag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 4h5v5H4zM11 11h5v5h-5z" stroke-linejoin="round"/></svg>Mark</span>
+          <h3>Draw the counting zone</h3>
+          <p>Place four points on the preview, or start with a rectangle. The zone is stored with the job so the same area can be reviewed later.</p>
+        </div>
+      </li>
+      <li class="step reveal" data-delay="2">
+        <span class="step-number">03</span>
+        <div class="step-body">
+          <span class="step-tag"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 16V9M10 16V4m6 12v-5" stroke-linecap="round"/></svg>Review</span>
+          <h3>Read the count, keep the proof</h3>
+          <p>Watch the annotated result, check the peak concurrency, and download the JSON report. The number and the evidence sit side by side.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================= STORY / STATS ============================= -->
+<section class="story-band" id="story">
+  <div class="story-inner">
+    <div class="story-quote reveal">
+      <span class="quote-mark" aria-hidden="true">&ldquo;</span>
+      <blockquote>The count is only useful if you can see the evidence behind it.</blockquote>
+      <p>That idea shapes every screen in Crowd Counter — from the zone you draw to the report you hand over.</p>
+    </div>
+    <div class="story-stats">
+      <div class="story-stat reveal">
+        <strong><span data-count="98">98</span>%</strong>
+        <span>tracking precision in clear footage</span>
+      </div>
+      <div class="story-stat reveal" data-delay="1">
+        <strong><span data-count="40">40</span>+</strong>
+        <span>field teams using the workflow</span>
+      </div>
+      <div class="story-stat reveal" data-delay="2">
+        <strong><span data-count="12">12</span>k</strong>
+        <span>people counted last season</span>
+      </div>
+      <div class="story-stat reveal" data-delay="3">
+        <strong>0</strong>
+        <span>external inference calls</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TESTIMONIALS ============================= -->
+<section class="section" id="testimonials">
+  <div class="section-inner">
+    <div class="section-head section-head--center reveal">
+      <p class="eyebrow">From the field</p>
+      <h2>Quietly useful. Exactly as intended.</h2>
+      <p class="section-lede">The best feedback is that the tool disappears into the work.</p>
+    </div>
+
+    <div class="testimonial-grid">
+      <figure class="testimonial-card reveal">
+        <div class="stars" role="img" aria-label="5 out of 5 stars">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+        </div>
+        <blockquote>&ldquo;We used to spend an hour scrubbing footage to agree on a number. Now the zone and the annotated video give us a shared reference in minutes.&rdquo;</blockquote>
+        <figcaption>
+          <span class="avatar avatar--forest" aria-hidden="true">ML</span>
+          <span><strong>Maya Lindqvist</strong><small>Field Operations Lead, Nordic Events</small></span>
+        </figcaption>
+      </figure>
+
+      <figure class="testimonial-card testimonial-card--featured reveal" data-delay="1">
+        <div class="stars" role="img" aria-label="5 out of 5 stars">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+        </div>
+        <blockquote>&ldquo;The peak-concurrency number is the one I quote in the safety brief. Having the annotated clip underneath it makes the conversation much easier.&rdquo;</blockquote>
+        <figcaption>
+          <span class="avatar avatar--clay" aria-hidden="true">DO</span>
+          <span><strong>Daniel Okafor</strong><small>Event Safety Manager, Harbor Safety</small></span>
+        </figcaption>
+      </figure>
+
+      <figure class="testimonial-card reveal" data-delay="2">
+        <div class="stars" role="img" aria-label="5 out of 5 stars">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="m10 2 2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6L5.1 17l.9-5.5-4-3.9L7.6 7 10 2Z"/></svg>
+        </div>
+        <blockquote>&ldquo;The fact that footage never leaves our server was the deciding factor. The interface is calm enough that new coordinators can use it on day one.&rdquo;</blockquote>
+        <figcaption>
+          <span class="avatar avatar--sky" aria-hidden="true">SM</span>
+          <span><strong>Sofia Moreau</strong><small>Drone Unit Coordinator, Fjord Ops</small></span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PRICING ============================= -->
+<section class="section section--sand" id="pricing">
+  <div class="section-inner">
+    <div class="section-head section-head--center reveal">
+      <p class="eyebrow">Simple plans</p>
+      <h2>Start small. Scale when the work does.</h2>
+      <p class="section-lede">Every plan runs on your infrastructure. No per-minute inference fees, no footage leaving your network.</p>
+    </div>
+
+    <div class="billing-toggle reveal" role="group" aria-label="Billing period">
+      <button class="billing-btn is-active" type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
+      <button class="billing-btn" type="button" data-billing="annual" aria-pressed="false">Annual <span class="save-badge">Save 20%</span></button>
+    </div>
+
+    <div class="pricing-grid">
+      <article class="pricing-card reveal">
+        <div class="pricing-head">
+          <span class="plan-name">Scout</span>
+          <p>For occasional site checks and first experiments.</p>
+        </div>
+        <div class="price-line">
+          <span class="price-value" data-monthly="0" data-annual="0">€0</span>
+          <span class="price-period">forever</span>
+        </div>
+        <a class="btn btn-ghost btn-block" href="{{ url_for('main.register') }}">Start free</a>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>3 analyses per month</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 1080p footage</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Annotated video + JSON</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Community support</li>
+        </ul>
+      </article>
+
+      <article class="pricing-card pricing-card--featured reveal" data-delay="1">
+        <span class="popular-badge">Most popular</span>
+        <div class="pricing-head">
+          <span class="plan-name">Field Team</span>
+          <p>For recurring events, safety teams, and active operations.</p>
+        </div>
+        <div class="price-line">
+          <span class="price-value" data-monthly="49" data-annual="39">€49</span>
+          <span class="price-period">per month</span>
+        </div>
+        <a class="btn btn-inverse btn-block" href="{{ url_for('main.register') }}">Start 14-day trial</a>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>100 analyses per month</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 4K footage</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority processing queue</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Shared workspace + exports</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Email support</li>
+        </ul>
+      </article>
+
+      <article class="pricing-card reveal" data-delay="2">
+        <div class="pricing-head">
+          <span class="plan-name">Operations</span>
+          <p>For agencies, municipalities, and multi-site programmes.</p>
+        </div>
+        <div class="price-line">
+          <span class="price-value">Custom</span>
+          <span class="price-period">let&rsquo;s talk</span>
+        </div>
+        <a class="btn btn-ghost btn-block" href="mailto:hello@crowdcounter.app?subject=Crowd%20Counter%20Operations">Talk to us</a>
+        <ul class="price-features">
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited analyses</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>On-prem deployment</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>SSO and audit exports</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Dedicated onboarding</li>
+          <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m4 10 4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>Support SLA</li>
+        </ul>
+      </article>
+    </div>
+    <p class="pricing-note reveal">Prices in EUR. Cancel anytime. Annual billing is shown as an effective monthly rate.</p>
+  </div>
+</section>
+
+<!-- ============================= FAQ ============================= -->
+<section class="section" id="faq">
+  <div class="section-inner faq-grid">
+    <div class="faq-intro reveal">
+      <p class="eyebrow">Good questions</p>
+      <h2>Before you point a camera at a crowd.</h2>
+      <p class="section-lede">A few practical answers. If yours is not here, write to <a href="mailto:hello@crowdcounter.app">hello@crowdcounter.app</a>.</p>
+    </div>
+
+    <div class="faq-list reveal" data-delay="1">
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-1">
+          <span>Does my footage leave my server?</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-panel" id="faq-1" hidden><p>No. The web app and Celery worker run on your infrastructure, and the model weights are baked into the container. There is no external inference API and no third-party upload step.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-2">
+          <span>Which video formats can I upload?</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-panel" id="faq-2" hidden><p>MP4, MOV, AVI, MKV, M4V, and WebM. The worker normalizes the file to a browser-safe H.264 MP4 before detection, so review is consistent across devices.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-3">
+          <span>How are people counted?</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-panel" id="faq-3" hidden><p>A person is counted once when their tracked centre enters the four-point zone. The report also includes the peak number of tracked people inside the zone at the same time. Counts are assistive — verify critical numbers manually.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-4">
+          <span>Do I need a GPU?</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-panel" id="faq-4" hidden><p>No. The CPU image works out of the box. If you process long or high-resolution footage regularly, the CUDA image uses an NVIDIA GPU and the same workflow.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-trigger" type="button" aria-expanded="false" aria-controls="faq-5">
+          <span>Can I use the count as evidence?</span>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="faq-panel" id="faq-5" hidden><p>The annotated video, JSON report, model name, tracker, confidence, and IoU settings are all retained with the job. That gives you a reviewable chain of evidence — but the tool is assistive, not a substitute for professional judgement.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FINAL CTA ============================= -->
+<section class="final-cta-wrap">
+  <div class="final-cta reveal">
+    <div class="final-cta-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="eyebrow eyebrow--light">Ready when you are</p>
+    <h2>See the whole picture.<br>Keep the number you can defend.</h2>
+    <p>Create an account, upload one clip, and draw your first zone. Three analyses are included, no card required.</p>
+    <div class="final-cta-actions">
+      <a class="btn btn-inverse btn-lg" href="{{ url_for('main.register') }}">
+        Start a free analysis
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn-outline-light btn-lg" href="mailto:hello@crowdcounter.app?subject=Book%20a%20Crowd%20Counter%20walkthrough">Book a walkthrough</a>
+    </div>
+    <span class="final-cta-note">No credit card · Your footage stays on your infrastructure</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}

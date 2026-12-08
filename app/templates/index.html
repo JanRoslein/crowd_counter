@@ -1,104 +1,153 @@
 {% extends "base.html" %}
-{% block title %}Analysis - Crowd Counter{% endblock %}
+{% block title %}Workspace — Crowd Counter{% endblock %}
+{% block meta_description %}Upload footage, draw a counting zone, and review people counts in the Crowd Counter workspace.{% endblock %}
+
 {% block content %}
-<div class="page-header">
-  <div>
-    <p class="eyebrow">Analysis workspace</p>
-    <h1>People counting from drone video</h1>
-    <p class="muted">Upload footage, mark the area to monitor, and run the count. The system detects and tracks people automatically.</p>
-  </div>
-</div>
+<div class="page-shell">
+  <section class="workspace-hero">
+    <div>
+      <p class="eyebrow">Analysis workspace</p>
+      <h1>Welcome back, {{ current_user.username }}.</h1>
+      <p>Upload a clip, mark the zone that matters, and let the pipeline handle the rest. Results include an annotated video and a report you can keep.</p>
+      <div class="btn-row" style="margin-top: 20px;">
+        <a class="btn btn-primary" href="#upload">
+          Start a new analysis
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#recent">View recent analyses</a>
+      </div>
+    </div>
+    <div class="workspace-stats" aria-label="Workspace summary">
+      <div class="mini-stat">
+        <strong>{{ stats.total }}</strong>
+        <span>Total analyses</span>
+      </div>
+      <div class="mini-stat">
+        <strong>{{ stats.completed }}</strong>
+        <span>Completed</span>
+      </div>
+      <div class="mini-stat">
+        <strong>{{ stats.active }}</strong>
+        <span>In progress</span>
+      </div>
+      <div class="mini-stat">
+        <strong>{{ '{:,}'.format(stats.people) }}</strong>
+        <span>People counted</span>
+      </div>
+    </div>
+  </section>
 
-<div class="grid-2">
-  <section class="card">
-    <h2>1. Upload video</h2>
-    <p class="muted small">Accepted formats: {{ allowed_extensions | join(', ') }}. Maximum size: {{ max_mb }} MB. For best results use MP4 (H.264) FPV drone footage with a clear view of people.</p>
-    <form method="post" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" id="upload-form" class="form-stack">
-      <label class="field">
-        <span>Video file</span>
-        <input type="file" name="video" id="video-input" accept="video/*" required>
-      </label>
+  <div class="dashboard-grid">
+    <section class="card" id="upload">
+      <div class="section-head-row">
+        <h2>New analysis</h2>
+        <span class="badge badge-queued">Step 1 of 2</span>
+      </div>
+      <p class="muted small">Accepted formats: {{ allowed_extensions | join(', ') }}. Maximum size: {{ max_mb }} MB. MP4 (H.264) FPV drone footage with a clear view of people gives the best results.</p>
 
-      <div class="field">
-        <div class="field-row">
-          <span>2. Mark counting area (4 points)</span>
-          <div class="btn-row">
-            <button type="button" class="btn btn-secondary btn-small" id="btn-rect">Use rectangle</button>
-            <button type="button" class="btn btn-secondary btn-small" id="btn-clear">Clear points</button>
+      <form method="post" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" id="upload-form" class="form-stack" style="margin-top: 20px;">
+        <label class="field">
+          <span>Video file</span>
+          <input type="file" name="video" id="video-input" accept="video/*" required>
+        </label>
+
+        <div class="field">
+          <div class="field-row">
+            <span>Counting area (4 points)</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-rect">Use rectangle</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">Clear points</button>
+            </div>
           </div>
-        </div>
-        <p class="muted small">Click on the video to place 4 points. Drag points to adjust. The highlighted area is the counting zone.</p>
-        <div class="roi-wrap" id="roi-wrap">
-          <video id="video-preview" controls playsinline muted></video>
-          <canvas id="roi-canvas"></canvas>
-          <div class="roi-placeholder" id="roi-placeholder">
-            <p><strong>Video preview</strong></p>
-            <p class="muted small">Select a video file to load a preview and draw the counting area.</p>
+          <p class="field-hint">Click the preview to place four points. Drag a point to adjust it. The highlighted area is the counting zone.</p>
+          <div class="roi-wrap" id="roi-wrap">
+            <video id="video-preview" controls playsinline muted></video>
+            <canvas id="roi-canvas"></canvas>
+            <div class="roi-placeholder" id="roi-placeholder">
+              <p><strong>Video preview</strong></p>
+              <p class="small">Select a video file to load a preview and draw the counting area.</p>
+            </div>
           </div>
+          <p class="small" id="roi-status"><span class="status-dot status-warn"></span>Area not set yet. Place 4 points to continue.</p>
         </div>
-        <p class="small" id="roi-status"><span class="status-dot status-warn"></span>Area not set yet. Place 4 points to continue.</p>
+
+        <input type="hidden" name="roi" id="roi-input">
+        <button type="submit" class="btn btn-primary" id="submit-btn">Start analysis</button>
+      </form>
+    </section>
+
+    <aside class="card">
+      <h2>How it works</h2>
+      <ol class="steps" style="margin-top: 16px;">
+        <li><strong>Upload</strong> a drone video file. The worker converts it to a standard MP4 for processing.</li>
+        <li><strong>Mark the area</strong> where people should be counted by placing four points.</li>
+        <li><strong>Run analysis.</strong> Every person is detected and tracked; unique entries are counted.</li>
+        <li><strong>Review results.</strong> Open the job for the count, peak concurrency, and the annotated video.</li>
+      </ol>
+
+      <div class="note">
+        <strong>Tips for best results</strong>
+        <ul>
+          <li>Use stable footage where people are clearly visible.</li>
+          <li>Draw the zone over the ground area of interest.</li>
+          <li>Counts are assistive; confirm critical numbers manually.</li>
+        </ul>
       </div>
 
-      <input type="hidden" name="roi" id="roi-input">
-      <button type="submit" class="btn btn-primary" id="submit-btn">Start analysis</button>
-    </form>
-  </section>
+      <div class="field-note" style="margin-top: 18px;">
+        <span class="field-note-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 2.9 7.8 7 10 4.1-2.2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div>
+          <strong>On-prem by default</strong>
+          <p>Footage is processed by your own worker. Nothing is sent to an external inference API.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
 
-  <section class="card">
-    <h2>How it works</h2>
-    <ol class="steps">
-      <li><strong>Upload</strong> a drone video file. The system converts it to a standard MP4 for processing.</li>
-      <li><strong>Mark the area</strong> where you want to count people by placing 4 points.</li>
-      <li><strong>Run analysis.</strong> The system detects and tracks people and counts how many unique people entered the area.</li>
-      <li><strong>Review results.</strong> Open the job to see the count and the annotated video.</li>
-    </ol>
-    <div class="note">
-      <strong>Tips for best results</strong>
-      <ul>
-        <li>Use stable footage where people are clearly visible.</li>
-        <li>Draw the area to cover the ground zone of interest.</li>
-        <li>Counts are assistive; confirm important numbers manually.</li>
-      </ul>
+  <section class="card mt" id="recent">
+    <div class="section-head-row">
+      <h2>Recent analyses</h2>
+      <span class="muted small">Your latest uploads</span>
     </div>
+    {% if jobs %}
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>File</th>
+              <th>Status</th>
+              <th>Unique in area</th>
+              <th>Created</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr>
+              <td>#{{ job.id }}</td>
+              <td class="file-cell" title="{{ job.original_filename }}">{{ job.original_filename }}</td>
+              <td><span class="badge badge-{{ job.status }}">{{ job.status }}</span></td>
+              <td>{% if job.unique_count is not none %}<strong>{{ job.unique_count }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
+              <td class="muted small">{{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+              <td><a class="btn btn-ghost btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">Open</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="note" style="margin-top: 0;">
+        <strong>No analyses yet.</strong>
+        <p>Upload a video above to create your first counting job.</p>
+      </div>
+    {% endif %}
   </section>
 </div>
+{% endblock %}
 
-<section class="card mt">
-  <div class="section-head">
-    <h2>Recent analyses</h2>
-    <span class="muted small">Your latest uploads</span>
-  </div>
-  {% if jobs %}
-    <div class="table-wrap">
-      <table class="table">
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>File</th>
-            <th>Status</th>
-            <th>Unique in area</th>
-            <th>Created</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for job in jobs %}
-          <tr>
-            <td>#{{ job.id }}</td>
-            <td class="file-cell" title="{{ job.original_filename }}">{{ job.original_filename }}</td>
-            <td><span class="badge badge-{{ job.status }}">{{ job.status }}</span></td>
-            <td>{% if job.unique_count is not none %}<strong>{{ job.unique_count }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
-            <td class="muted small">{{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
-            <td><a class="btn btn-secondary btn-small" href="{{ url_for('main.job_detail', job_id=job.id) }}">Open</a></td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="muted">No analyses yet. Upload a video to get started.</p>
-  {% endif %}
-</section>
-
+{% block scripts %}
 <script src="{{ url_for('static', filename='js/roi.js') }}"></script>
 {% endblock %}

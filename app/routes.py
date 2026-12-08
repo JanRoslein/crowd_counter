@@ -5,6 +5,7 @@ from pathlib import Path
 
 from flask import (
     Blueprint,
+    Response,
     current_app,
     flash,
     redirect,
@@ -56,7 +57,7 @@ def _parse_roi(raw: str):
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
     if request.method == "POST":
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
@@ -77,14 +78,14 @@ def register():
             db.session.commit()
             login_user(user)
             flash("Account created. Welcome.", "success")
-            return redirect(url_for("main.index"))
+            return redirect(url_for("main.dashboard"))
     return render_template("register.html")
 
 
 @main_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
     if request.method == "POST":
         username = (request.form.get("username") or "").strip()
         password = request.form.get("password") or ""
@@ -92,7 +93,7 @@ def login():
         if user and user.check_password(password):
             login_user(user)
             next_url = request.args.get("next")
-            return redirect(next_url or url_for("main.index"))
+            return redirect(next_url or url_for("main.dashboard"))
         flash("Invalid username or password.", "error")
     return render_template("login.html")
 
@@ -102,21 +103,36 @@ def login():
 def logout():
     logout_user()
     flash("Signed out.", "success")
-    return redirect(url_for("main.login"))
+    return redirect(url_for("main.index"))
 
 
 @main_bp.route("/")
-@login_required
 def index():
-    jobs = (
+    return render_template("landing.html")
+
+
+@main_bp.route("/dashboard")
+@login_required
+def dashboard():
+    all_jobs = (
         AnalysisJob.query.filter_by(user_id=current_user.id)
         .order_by(AnalysisJob.created_at.desc())
-        .limit(20)
         .all()
     )
+    stats = {
+        "total": len(all_jobs),
+        "completed": sum(1 for job in all_jobs if job.status == "completed"),
+        "active": sum(
+            1
+            for job in all_jobs
+            if job.status in {"queued", "processing", "normalizing", "analyzing"}
+        ),
+        "people": sum((job.unique_count or 0) for job in all_jobs),
+    }
     return render_template(
         "index.html",
-        jobs=jobs,
+        jobs=all_jobs[:20],
+        stats=stats,
         allowed_extensions=sorted(current_app.config["ALLOWED_EXTENSIONS"]),
         max_mb=current_app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024),
     )
@@ -130,15 +146,15 @@ def upload():
 
     if not file or not file.filename:
         flash("Please choose a video file.", "error")
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
     if not _allowed_file(file.filename):
         flash("Unsupported file type. Please upload a common video format (mp4/mov/avi/mkv/webm).", "error")
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
     try:
         roi_points = _parse_roi(roi_raw)
     except ValueError as exc:
         flash(str(exc), "error")
-        return redirect(url_for("main.index"))
+        return redirect(url_for("main.dashboard"))
 
     original = secure_filename(file.filename)
     ext = original.rsplit(".", 1)[-1].lower()
@@ -217,3 +233,61 @@ def job_upload_video(job_id: int):
     filename = job.normalized_filename or job.stored_filename
     directory = current_app.config["RESULT_DIR"] if job.normalized_filename else current_app.config["UPLOAD_DIR"]
     return send_from_directory(directory, filename, as_attachment=False)
+
+
+@main_bp.route("/privacy")
+def privacy():
+    return render_template(
+        "legal.html",
+        page_title="Privacy policy",
+        page_eyebrow="Privacy",
+        page_heading="Your footage stays yours.",
+        page_intro=(
+            "Crowd Counter is designed for sensitive field footage. This page explains "
+            "what the application stores, where it is processed, and how to remove it."
+        ),
+    )
+
+
+@main_bp.route("/terms")
+def terms():
+    return render_template(
+        "legal.html",
+        page_title="Terms of use",
+        page_eyebrow="Terms",
+        page_heading="Careful tooling, clear expectations.",
+        page_intro=(
+            "Crowd Counter is an assistive analysis tool. These terms describe acceptable "
+            "use, ownership of uploaded footage, and the limits of automated counts."
+        ),
+    )
+
+
+@main_bp.route("/robots.txt")
+def robots_txt():
+    body = "\n".join(
+        [
+            "User-agent: *",
+            "Allow: /",
+            "Disallow: /dashboard",
+            "Disallow: /jobs/",
+            f"Sitemap: {request.url_root.rstrip('/')}/sitemap.xml",
+            "",
+        ]
+    )
+    return Response(body, mimetype="text/plain")
+
+
+@main_bp.route("/sitemap.xml")
+def sitemap_xml():
+    pages = ["main.index", "main.login", "main.register", "main.privacy", "main.terms"]
+    urls = "\n".join(
+        f"  <url><loc>{url_for(page, _external=True)}</loc></url>" for page in pages
+    )
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}\n"
+        "</urlset>\n"
+    )
+    return Response(body, mimetype="application/xml")

@@ -1,82 +1,104 @@
 {% extends "base.html" %}
-{% block title %}Job #{{ job.id }} - Crowd Counter{% endblock %}
+{% block title %}Analysis #{{ job.id }} — Crowd Counter{% endblock %}
+{% block meta_description %}Review the people count, peak concurrency, and annotated result for analysis #{{ job.id }}.{% endblock %}
+
 {% block content %}
-<div class="page-header row-between">
-  <div>
-    <p class="eyebrow"><a class="back-link" href="{{ url_for('main.index') }}">&larr; Back to analyses</a></p>
-    <h1>Analysis #{{ job.id }}</h1>
-    <p class="muted">File: <strong>{{ job.original_filename }}</strong></p>
+<div class="page-shell">
+  <div class="job-head">
+    <div>
+      <p class="eyebrow" style="margin-bottom: 10px;">
+        <a class="back-link" href="{{ url_for('main.dashboard') }}">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M16 10H5M9 6l-4 4 4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to workspace
+        </a>
+      </p>
+      <h1>Analysis #{{ job.id }}</h1>
+      <p class="muted small">File: <strong>{{ job.original_filename }}</strong></p>
+    </div>
+    <div>
+      <span class="badge badge-{{ job.status }}" id="status-badge">{{ job.status }}</span>
+    </div>
   </div>
-  <div>
-    <span class="badge badge-{{ job.status }}" id="status-badge">{{ job.status }}</span>
+
+  <div class="job-summary">
+    <section class="card">
+      <div class="section-head-row">
+        <h2>Result</h2>
+        <span class="muted small">Updated automatically</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-value" id="stat-unique">{% if job.unique_count is not none %}{{ job.unique_count }}{% else %}—{% endif %}</div>
+          <div class="stat-label">Unique people in area</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-concurrent">{% if job.max_concurrent_in_area is not none %}{{ job.max_concurrent_in_area }}{% else %}—{% endif %}</div>
+          <div class="stat-label">Max in area at once</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-frames">{% if job.frame_count is not none %}{{ job.frame_count }}{% else %}—{% endif %}</div>
+          <div class="stat-label">Frames processed</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="stat-duration">{% if job.duration_seconds is not none %}{{ '%.1f'|format(job.duration_seconds) }}s{% else %}—{% endif %}</div>
+          <div class="stat-label">Video duration</div>
+        </div>
+      </div>
+
+      <div class="progress-block" id="progress-block" {% if job.status in ['completed', 'failed'] %}style="display:none"{% endif %}>
+        <div class="progress-label">
+          <span id="progress-text">Processing…</span>
+          <span id="progress-pct">{{ job.progress }}%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ job.progress }}">
+          <div class="progress-bar" id="progress-bar" style="width: {{ job.progress }}%"></div>
+        </div>
+        <p class="muted small" style="margin-top: 8px;">This page updates automatically. You can leave and come back later.</p>
+      </div>
+
+      <div id="error-block" class="alert alert-error" {% if not job.error_message %}style="display:none"{% endif %}>
+        <strong>Analysis failed.</strong>
+        <p id="error-text">{{ job.error_message or '' }}</p>
+      </div>
+
+      <div id="result-actions" {% if job.status != 'completed' %}style="display:none"{% endif %}>
+        <div class="alert alert-success">
+          <strong>Analysis complete.</strong> The count shows unique people detected inside the marked area.
+        </div>
+        <div class="btn-row mt-sm">
+          <a class="btn btn-primary" id="download-json" href="{{ url_for('main.job_result_json', job_id=job.id) }}" {% if not job.result_json_filename %}style="display:none"{% endif %}>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M4 15v2h12v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download report (JSON)
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head-row">
+        <h2>Counting area</h2>
+      </div>
+      <p class="muted small">The four-point area used for this analysis.</p>
+      <div class="roi-wrap roi-wrap-static" style="margin-top: 12px;">
+        <video id="video-preview" controls playsinline muted src="{{ url_for('main.job_upload_video', job_id=job.id) }}"></video>
+        <canvas id="roi-canvas"></canvas>
+      </div>
+      <p class="muted small mt-sm">Tip: use the player to review the footage. The annotated result appears below when ready.</p>
+    </section>
   </div>
-</div>
 
-<div class="grid-2">
-  <section class="card">
-    <h2>Result</h2>
-    <div class="stats-grid">
-      <div class="stat">
-        <div class="stat-value" id="stat-unique">{% if job.unique_count is not none %}{{ job.unique_count }}{% else %}—{% endif %}</div>
-        <div class="stat-label">Unique people in area</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="stat-concurrent">{% if job.max_concurrent_in_area is not none %}{{ job.max_concurrent_in_area }}{% else %}—{% endif %}</div>
-        <div class="stat-label">Max in area at once</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="stat-frames">{% if job.frame_count is not none %}{{ job.frame_count }}{% else %}—{% endif %}</div>
-        <div class="stat-label">Frames processed</div>
-      </div>
-      <div class="stat">
-        <div class="stat-value" id="stat-duration">{% if job.duration_seconds is not none %}{{ '%.1f'|format(job.duration_seconds) }}s{% else %}—{% endif %}</div>
-        <div class="stat-label">Video duration</div>
-      </div>
+  <section class="card mt" id="result-video-section" {% if not job.result_video_filename %}style="display:none"{% endif %}>
+    <div class="section-head-row">
+      <h2>Annotated result video</h2>
+      <span class="muted small">Green boxes = inside the counting area</span>
     </div>
-
-    <div class="progress-block" id="progress-block" {% if job.status in ['completed', 'failed'] %}style="display:none"{% endif %}>
-      <div class="progress-label">
-        <span id="progress-text">Processing...</span>
-        <span id="progress-pct">{{ job.progress }}%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-bar" id="progress-bar" style="width: {{ job.progress }}%"></div>
-      </div>
-      <p class="muted small">This page updates automatically. You can leave and come back later.</p>
-    </div>
-
-    <div id="error-block" class="alert alert-error" {% if not job.error_message %}style="display:none"{% endif %}>
-      <strong>Analysis failed.</strong>
-      <p id="error-text">{{ job.error_message or '' }}</p>
-    </div>
-
-    <div id="result-actions" {% if job.status != 'completed' %}style="display:none"{% endif %}>
-      <div class="alert alert-success">
-        <strong>Analysis complete.</strong> The count shows unique people detected inside the marked area.
-      </div>
-      <div class="btn-row mt-sm">
-        <a class="btn btn-primary" id="download-json" href="{{ url_for('main.job_result_json', job_id=job.id) }}" {% if not job.result_json_filename %}style="display:none"{% endif %}>Download report (JSON)</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>Counting area</h2>
-    <p class="muted small">The 4-point area used for this analysis.</p>
-    <div class="roi-wrap roi-wrap-static">
-      <video id="video-preview" controls playsinline muted src="{{ url_for('main.job_upload_video', job_id=job.id) }}"></video>
-      <canvas id="roi-canvas"></canvas>
-    </div>
-    <p class="muted small mt-sm">Tip: use the player to review the footage. The annotated result appears below when ready.</p>
+    <video id="result-video" class="result-video" controls playsinline src="{% if job.result_video_filename %}{{ url_for('main.job_result_video', job_id=job.id) }}{% endif %}"></video>
   </section>
 </div>
+{% endblock %}
 
-<section class="card mt" id="result-video-section" {% if not job.result_video_filename %}style="display:none"{% endif %}>
-  <h2>Annotated result video</h2>
-  <p class="muted small">Boxes and IDs show tracked people. Green = inside the counting area.</p>
-  <video id="result-video" class="result-video" controls playsinline src="{% if job.result_video_filename %}{{ url_for('main.job_result_video', job_id=job.id) }}{% endif %}"></video>
-</section>
-
+{% block scripts %}
 <script>
   window.JOB_CONFIG = {
     statusUrl: {{ url_for('main.job_status', job_id=job.id) | tojson }},

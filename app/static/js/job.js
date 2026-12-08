@@ -31,16 +31,16 @@
     ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
     ctx.closePath();
-    ctx.strokeStyle = '#ff9f1a';
+    ctx.strokeStyle = '#3a5a40';
     ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 159, 26, 0.18)';
+    ctx.fillStyle = 'rgba(58, 90, 64, 0.18)';
     ctx.fill();
     pts.forEach((p, i) => {
       ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#ff9f1a'; ctx.fill();
+      ctx.fillStyle = '#c98a6a'; ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#1a1a1a'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = '#241a14'; ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(String(i + 1), p.x, p.y);
     });

@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Create account - Crowd Counter{% endblock %}
+{% block title %}Create account — Crowd Counter{% endblock %}
+{% block meta_description %}Create a Crowd Counter account to start turning drone footage into clear people counts.{% endblock %}
+
 {% block content %}
-<div class="auth-layout">
-  <div class="auth-card card">
+<div class="auth-shell">
+  <div class="auth-card">
     <p class="eyebrow">New account</p>
-    <h1>Create account</h1>
-    <p class="muted">Create an account to start analyzing footage.</p>
-    <form method="post" class="form-stack">
+    <h1>Start counting calmly.</h1>
+    <p>Create an account to run your first analysis. Three analyses are included, no card required.</p>
+    <form method="post" class="form-stack" style="margin-top: 24px;">
       <label class="field">
         <span>Username</span>
         <input type="text" name="username" required minlength="3" autocomplete="username" placeholder="Choose a username">
@@ -19,17 +21,26 @@
         <span>Confirm password</span>
         <input type="password" name="confirm" required minlength="6" autocomplete="new-password" placeholder="Re-enter password">
       </label>
-      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      <button type="submit" class="btn btn-primary btn-block">
+        Create account
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </form>
     <p class="auth-alt">Already have an account? <a href="{{ url_for('main.login') }}">Sign in</a></p>
   </div>
+
   <div class="auth-aside">
-    <h2>What you can do</h2>
+    <p class="eyebrow">What you can do</p>
+    <h2>From raw footage to a defensible number.</h2>
     <ul class="checklist">
       <li>Count unique people entering a marked area.</li>
-      <li>Track movement across frames with IDs.</li>
-      <li>Download the annotated result video and report.</li>
+      <li>Track movement across frames with stable IDs.</li>
+      <li>Download the annotated result video and JSON report.</li>
     </ul>
+    <div class="auth-aside-note">
+      <strong>No external inference.</strong>
+      <p>Model weights are baked into the container, so video is analysed where it already lives.</p>
+    </div>
   </div>
 </div>
 {% endblock %}
