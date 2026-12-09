@@ -79,6 +79,10 @@ integrity of each checkpoint.
 - `IMG_SIZE` — inference resolution, default `640`. Raise to `1280` for tiny top-down
   subjects (~3-4x slower, much better recall on small people).
 - `CONFIDENCE` — detection threshold. Default `0.25`.
+- `DEVICE` / `INFERENCE_HALF` — inference device (empty = auto) and FP16 on CUDA
+  (~2x throughput, negligible accuracy loss for counting; default on).
+- `RESULT_WRITER` — `ffmpeg` (default): annotated output is H.264 via an ffmpeg pipe,
+  browser-playable and compact. `cv2`: legacy mp4v writer (debugging only).
 
 **Recommended settings per footage type (measured on this repo's test clips):**
 

@@ -1,11 +1,16 @@
 import json
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 
 from celery import Celery
 
 from .config import Config
+
+# Minimum seconds between progress commits during analysis (throttles DB writes;
+# status transitions still commit immediately via set_progress).
+PROGRESS_COMMIT_INTERVAL_S = float(os.getenv("PROGRESS_COMMIT_INTERVAL_S", "2.0"))
 
 
 def make_celery() -> Celery:
@@ -65,9 +70,9 @@ def process_video_job(job_id: int) -> None:
             job.error_message = None
             db.session.commit()
 
-            # Step 1: normalize video
+            # Step 1: normalize video (skipped when upload is already browser-safe MP4/H.264)
             set_progress(5, "normalizing")
-            normalize_to_mp4(str(input_path), str(normalized_path))
+            converted = normalize_to_mp4(str(input_path), str(normalized_path))
             job.normalized_filename = normalized_name
             db.session.commit()
 
@@ -75,11 +80,20 @@ def process_video_job(job_id: int) -> None:
             set_progress(10, "analyzing")
             roi_points = json.loads(job.roi_json)
 
+            last_commit = {"t": time.monotonic(), "pct": job.progress}
+
             def on_progress(pct: int):
-                # map 0-100 analysis progress into 10-95 overall
-                overall = 10 + int(pct * 0.85)
-                job.progress = min(95, max(job.progress, overall))
+                # map 0-100 analysis progress into 10-95 overall; commit only when the
+                # percent actually changed AND the throttle interval elapsed, to avoid
+                # hammering Postgres with a commit every few frames.
+                overall = min(95, max(job.progress, 10 + int(pct * 0.85)))
+                now = time.monotonic()
+                if overall == last_commit["pct"] and now - last_commit["t"] < PROGRESS_COMMIT_INTERVAL_S:
+                    return
+                job.progress = overall
                 db.session.commit()
+                last_commit["t"] = now
+                last_commit["pct"] = overall
 
             result = run_analysis(
                 video_path=str(normalized_path),
@@ -93,6 +107,8 @@ def process_video_job(job_id: int) -> None:
                 imgsz=app.config["IMG_SIZE"],
                 person_classes=app.config["PERSON_CLASSES"],
                 progress_cb=on_progress,
+                device=app.config.get("DEVICE"),
+                half=bool(app.config.get("INFERENCE_HALF")),
             )
 
             job.result_video_filename = output_video_name

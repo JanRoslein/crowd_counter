@@ -1,4 +1,5 @@
 import json
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
@@ -37,6 +38,120 @@ def _draw_roi(frame, polygon_px: np.ndarray):
         cv2.putText(frame, str(i + 1), (int(x) + 6, int(y) - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
 
 
+# ---------------------------------------------------------------------------
+# Model cache: the Celery worker is a persistent single-process consumer, so
+# keeping the loaded YOLO model avoids a ~1-3s disk load + GPU transfer per job.
+# Keyed by resolved path; invalidated when the file's mtime changes.
+# ---------------------------------------------------------------------------
+_MODEL_CACHE: dict[str, tuple[float, object]] = {}
+
+
+def _load_model(model_path: Path):
+    from ultralytics import YOLO  # imported lazily so app can boot without model for non-worker paths
+
+    key = str(model_path)
+    mtime = model_path.stat().st_mtime
+    cached = _MODEL_CACHE.get(key)
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
+    model = YOLO(key)
+    _MODEL_CACHE.clear()  # keep at most one model resident (GPU memory)
+    _MODEL_CACHE[key] = (mtime, model)
+    return model
+
+
+# ---------------------------------------------------------------------------
+# Result video writer.
+# Default: pipe raw BGR frames into ffmpeg and encode H.264 — browser-playable
+# in Chrome/Firefox and ~8x smaller than the old cv2 "mp4v" output.
+# Set RESULT_WRITER=cv2 to fall back to cv2.VideoWriter (debugging/A-B).
+# ---------------------------------------------------------------------------
+class _FFmpegPipeWriter:
+    def __init__(self, out_path: Path, fps: float, width: int, height: int):
+        from .video import pick_h264_encoder
+
+        enc_name, enc_args = pick_h264_encoder()
+        self._out_path = out_path
+        self._proc = subprocess.Popen(
+            [
+                "ffmpeg", "-y", "-loglevel", "error",
+                "-f", "rawvideo", "-pix_fmt", "bgr24",
+                "-s", f"{width}x{height}", "-r", f"{fps:.6f}",
+                "-i", "-",
+                "-an",
+                "-c:v", enc_name, *enc_args,
+                "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart",
+                str(out_path),
+            ],
+            stdin=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        if self._proc.stdin is None or self._proc.stderr is None:
+            raise RuntimeError("Failed to start ffmpeg encoder pipe.")
+        self._stdin = self._proc.stdin
+        self._stderr = self._proc.stderr
+        self._width = width
+        self._height = height
+
+    def write(self, frame: np.ndarray) -> None:
+        if frame.shape[:2] != (self._height, self._width):
+            raise RuntimeError(
+                f"Frame size {frame.shape[1]}x{frame.shape[0]} does not match expected "
+                f"{self._width}x{self._height}; cannot pipe to ffmpeg."
+            )
+        self._stdin.write(np.ascontiguousarray(frame, dtype=np.uint8).tobytes())
+
+    def release(self) -> None:
+        proc = self._proc
+        if proc.poll() is not None and proc.returncode != 0:
+            err = (self._stderr.read() or b"").decode(errors="replace")
+            raise RuntimeError(f"ffmpeg encoder failed: {err[-2000:]}")
+        try:
+            self._stdin.close()
+        except BrokenPipeError:
+            pass
+        # stdin closed -> ffmpeg finishes and exits; drain stderr, then reap.
+        # (communicate() is NOT usable here: it would flush the closed stdin.)
+        stderr_data = self._stderr.read()
+        try:
+            rc = proc.wait(timeout=120)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            raise RuntimeError("ffmpeg encoder timed out during finalization.")
+        if rc != 0:
+            err = (stderr_data or b"").decode(errors="replace")
+            self._out_path.unlink(missing_ok=True)  # partial file without moov atom is unplayable
+            raise RuntimeError(f"ffmpeg encoder failed (rc={rc}): {err[-2000:]}")
+        if not self._out_path.exists() or self._out_path.stat().st_size == 0:
+            self._out_path.unlink(missing_ok=True)
+            raise RuntimeError("ffmpeg produced an empty output video.")
+
+
+class _CV2Writer:
+    """Legacy cv2.VideoWriter path (RESULT_WRITER=cv2). Output is mp4v — not browser-playable."""
+
+    def __init__(self, out_path: Path, fps: float, width: int, height: int):
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        self._writer = cv2.VideoWriter(str(out_path), fourcc, fps, (width, height))
+        if not self._writer.isOpened():
+            raise RuntimeError("Could not create output video writer.")
+
+    def write(self, frame: np.ndarray) -> None:
+        self._writer.write(frame)
+
+    def release(self) -> None:
+        self._writer.release()
+
+
+def _make_writer(out_path: Path, fps: float, width: int, height: int):
+    import os
+
+    if os.getenv("RESULT_WRITER", "ffmpeg").lower() == "cv2":
+        return _CV2Writer(out_path, fps, width, height)
+    return _FFmpegPipeWriter(out_path, fps, width, height)
+
+
 def run_analysis(
     video_path: str,
     roi_points_norm: List[dict],
@@ -49,6 +164,8 @@ def run_analysis(
     imgsz: int = 640,
     person_classes: Optional[List[int]] = None,
     progress_cb: Optional[Callable[[int], None]] = None,
+    device: Optional[str] = None,
+    half: bool = False,
 ) -> AnalysisResult:
     """
     Run person detection+tracking and count unique people entering the ROI.
@@ -57,9 +174,9 @@ def run_analysis(
 
     imgsz: inference resolution; raise for tiny aerial/FPV subjects (e.g. 1280).
     person_classes: class ids treated as person (COCO: [0]; VisDrone fine-tunes: [0, 1]).
+    device: torch device string for ultralytics (None = auto-detect).
+    half: FP16 inference (CUDA only; negligible accuracy loss for counting).
     """
-    from ultralytics import YOLO  # imported lazily so app can boot without model for non-worker paths
-
     model_path_p = Path(model_path)
     if not model_path_p.exists():
         raise FileNotFoundError(
@@ -67,17 +184,21 @@ def run_analysis(
             "Download the model weights to the weights/ directory (see README)."
         )
 
-    model = YOLO(str(model_path_p))
+    model = _load_model(model_path_p)
 
-    cap = cv2.VideoCapture(str(video_path))
-    if not cap.isOpened():
-        raise RuntimeError("Could not open normalized video for analysis.")
+    # Metadata via ffprobe — ultralytics decodes the video itself with stream=True,
+    # so we must NOT hold a second cv2.VideoCapture on the same file.
+    from .video import video_metadata
 
-    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
-    duration = (total_frames / fps) if fps > 0 else 0.0
+    meta = video_metadata(str(video_path))
+    if meta is None:
+        raise RuntimeError("Could not probe normalized video for analysis (ffprobe failed).")
+
+    fps = meta["fps"] or 25.0
+    width = meta["width"]
+    height = meta["height"]
+    total_frames = meta["total_frames"] or 0
+    duration = meta["duration"] or ((total_frames / fps) if fps > 0 else 0.0)
 
     polygon_px = np.array(
         [[p["x"] * width, p["y"] * height] for p in roi_points_norm], dtype=np.float32
@@ -85,11 +206,7 @@ def run_analysis(
 
     out_path = Path(output_video_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    writer = cv2.VideoWriter(str(out_path), fourcc, fps, (width, height))
-    if not writer.isOpened():
-        cap.release()
-        raise RuntimeError("Could not create output video writer.")
+    writer = _make_writer(out_path, fps, width, height)
 
     unique_ids = set()
     max_concurrent = 0
@@ -108,15 +225,14 @@ def run_analysis(
             classes=person_classes if person_classes is not None else [0],  # person
             persist=True,
             verbose=False,
+            device=device,
+            half=half,
         )
 
         for result in results:
             frame = result.orig_img
             if frame is None:
-                # fallback read (shouldn't happen with ultralytics stream)
-                ok, frame = cap.read()
-                if not ok:
-                    break
+                raise RuntimeError("Ultralytics returned a frameless result mid-stream.")
             frame_idx += 1
             in_area_now = 0
 
@@ -159,7 +275,7 @@ def run_analysis(
 
             writer.write(frame)
 
-            if frame_idx % 10 == 0 or frame_idx == total_frames:
+            if frame_idx % 10 == 0 or (total_frames and frame_idx == total_frames):
                 per_frame.append({"frame": frame_idx, "unique_in_area": len(unique_ids), "in_area_now": in_area_now})
 
             if progress_cb and total_frames > 0 and frame_idx % 5 == 0:
@@ -167,7 +283,6 @@ def run_analysis(
                 progress_cb(pct)
 
     finally:
-        cap.release()
         writer.release()
 
     result = AnalysisResult(
@@ -193,6 +308,8 @@ def run_analysis(
         "iou": iou,
         "imgsz": imgsz,
         "person_classes": person_classes if person_classes is not None else [0],
+        "device": device or "auto",
+        "half": bool(half),
     }
     json_path = Path(output_json_path)
     json_path.parent.mkdir(parents=True, exist_ok=True)

@@ -38,3 +38,11 @@ class Config:
     # Class ids treated as "person". COCO models: 0. VisDrone fine-tunes use two
     # classes (pedestrian=0, people=1) -> set PERSON_CLASSES=0,1 for those weights.
     PERSON_CLASSES = [int(c) for c in os.getenv("PERSON_CLASSES", "0").split(",") if c.strip()]
+
+    # Inference device: "" = ultralytics auto-detect; e.g. "0" (cuda:0), "cpu".
+    DEVICE = os.getenv("DEVICE", "") or None
+    # FP16 inference on CUDA (~2x throughput, negligible accuracy loss for counting).
+    INFERENCE_HALF = os.getenv("INFERENCE_HALF", "1") not in ("0", "", "false", "False")
+
+    # Result video encoding: "ffmpeg" (H.264 pipe, browser-playable) or "cv2" (legacy mp4v).
+    RESULT_WRITER = os.getenv("RESULT_WRITER", "ffmpeg")
