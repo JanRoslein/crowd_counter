@@ -69,21 +69,6 @@
   }
 
   /* ----------------------------------------------------------------------
-     Newsletter (front-end only confirmation)
-     ---------------------------------------------------------------------- */
-  var newsletter = document.getElementById('newsletter-form');
-  var newsletterMsg = document.getElementById('newsletter-msg');
-  if (newsletter && newsletterMsg) {
-    newsletter.addEventListener('submit', function (event) {
-      event.preventDefault();
-      var email = document.getElementById('newsletter-email');
-      if (!email || !email.value) return;
-      newsletterMsg.textContent = 'Thank you — field notes will arrive once a month.';
-      newsletter.reset();
-    });
-  }
-
-  /* ----------------------------------------------------------------------
      Scroll reveal
      ---------------------------------------------------------------------- */
   var revealTargets = document.querySelectorAll('.reveal');

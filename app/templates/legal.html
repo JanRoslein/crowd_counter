@@ -20,21 +20,22 @@
       </ul>
 
       <h2>How footage is processed</h2>
-      <p>A Celery worker normalizes the video to a browser-safe H.264 file, runs the bundled YOLOv8m detector with ByteTrack tracking, and writes the annotated result video and JSON report back to your result directory. Processing happens in the same environment you deploy.</p>
+      <p>A Celery worker normalizes the video to a browser-safe H.264 file, runs a bundled person detector with ByteTrack tracking, and writes the annotated result video and JSON report back to your result directory. Processing happens in the same environment you deploy.</p>
 
       <h2>Retention and removal</h2>
       <p>Retention is controlled by the operator of this deployment. Removing a job should remove its stored files from the upload and result directories together with the database record. Contact the operator of this instance to request removal.</p>
 
       <h2>Contact</h2>
-      <p>Questions about this policy can be sent to <a href="mailto:hello@crowdcounter.app">hello@crowdcounter.app</a>.</p>
+      <p>Questions about this policy should be directed to the operator of this deployment or your department's records and privacy contacts. Source issues can be reported in the <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.</p>
     {% else %}
       <h2>Assistive, not authoritative</h2>
       <p>Crowd Counter produces automated estimates. Detection and tracking can miss people, merge tracks, or miscount in dense, occluded, or low-quality footage. Counts are assistive and must be verified manually where the number is safety-critical or legally significant.</p>
 
       <h2>Acceptable use</h2>
       <ul>
-        <li>Only upload footage you are entitled to process.</li>
-        <li>Follow applicable privacy, safety, and drone-operations law.</li>
+        <li>Only upload footage you are authorized to access and process.</li>
+        <li>Follow applicable law, departmental policy, privacy and data-protection rules, retention, evidence, disclosure, and safety requirements.</li>
+        <li>Use counts only as assistive review aids with human verification; do not use the tool to infer identity, intent, guilt, or lawful compliance.</li>
         <li>Do not use the tool for unlawful surveillance or profiling.</li>
         <li>Keep the deployment and its data under appropriate access control.</li>
       </ul>
@@ -49,7 +50,7 @@
       <p>These terms may be updated as the application evolves. Continued use after an update constitutes acceptance of the revised terms.</p>
 
       <h2>Contact</h2>
-      <p>Questions about these terms can be sent to <a href="mailto:hello@crowdcounter.app">hello@crowdcounter.app</a>.</p>
+      <p>Questions about these terms should be directed to the operator of this deployment. Source issues can be reported in the <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.</p>
     {% endif %}
 
     <p style="margin-top: 32px;"><a href="{{ url_for('main.index') }}">← Back to the homepage</a></p>

@@ -4,29 +4,6 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ----------------------------------------------------------------------
-     Pricing period toggle
-     ---------------------------------------------------------------------- */
-  var billingButtons = document.querySelectorAll('.billing-btn');
-  var priceValues = document.querySelectorAll('.price-value[data-monthly]');
-  if (billingButtons.length) {
-    billingButtons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        var period = button.dataset.billing;
-        billingButtons.forEach(function (btn) {
-          var active = btn === button;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', String(active));
-        });
-        priceValues.forEach(function (value) {
-          var amount = value.dataset[period];
-          if (amount === undefined) return;
-          value.textContent = amount === '0' ? '€0' : '€' + amount;
-        });
-      });
-    });
-  }
-
-  /* ----------------------------------------------------------------------
      FAQ accordion
      ---------------------------------------------------------------------- */
   var faqItems = document.querySelectorAll('.faq-item');

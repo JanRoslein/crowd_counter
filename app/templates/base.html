@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>{% block title %}Crowd Counter — calm, precise people counting{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Turn FPV drone footage into clear, defensible people counts. Draw a zone, track every person, and review the evidence — all on your own infrastructure.{% endblock %}">
-  <meta name="keywords" content="crowd counting, drone video analysis, people counting, FPV drone, crowd safety, event operations, YOLOv8, ByteTrack">
+  <title>{% block title %}Crowd Counter — public-safety people counting{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Open-source, self-hosted people counting for police officers and public-safety teams. Draw a zone, review temporary person tracks, and verify output against original footage.{% endblock %}">
+  <meta name="keywords" content="crowd counting, public safety, police, people counting, FPV drone, video review, YOLO, ByteTrack, open source">
   <meta name="author" content="Crowd Counter">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f7f4ef">
@@ -130,13 +130,13 @@
           <a class="nav-link" href="{{ url_for('main.dashboard') }}">Workspace</a>
           <a class="nav-link" href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
           <a class="nav-link" href="{{ url_for('main.dashboard') }}#recent">Recent</a>
-          <a class="nav-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
         {% else %}
-          <a class="nav-link" href="{{ url_for('main.index') }}#features">Features</a>
+          <a class="nav-link" href="{{ url_for('main.index') }}#features">What it does</a>
           <a class="nav-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
-          <a class="nav-link" href="{{ url_for('main.index') }}#testimonials">Stories</a>
-          <a class="nav-link" href="{{ url_for('main.index') }}#pricing">Pricing</a>
+          <a class="nav-link" href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
         {% endif %}
+        <a class="nav-link" href="{{ url_for('main.docs') }}">Docs</a>
+        <a class="nav-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Source</a>
       </nav>
 
       <div class="nav-actions">
@@ -165,7 +165,7 @@
         {% else %}
           <a class="btn btn-ghost btn-sm nav-signin" href="{{ url_for('main.login') }}">Sign in</a>
           <a class="btn btn-primary btn-sm nav-cta" href="{{ url_for('main.register') }}">
-            Get started
+            Create account
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
         {% endif %}
@@ -183,13 +183,13 @@
           <a class="mobile-link" href="{{ url_for('main.dashboard') }}">Workspace</a>
           <a class="mobile-link" href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
           <a class="mobile-link" href="{{ url_for('main.dashboard') }}#recent">Recent analyses</a>
-          <a class="mobile-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
         {% else %}
-          <a class="mobile-link" href="{{ url_for('main.index') }}#features">Features</a>
+          <a class="mobile-link" href="{{ url_for('main.index') }}#features">What it does</a>
           <a class="mobile-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
-          <a class="mobile-link" href="{{ url_for('main.index') }}#testimonials">Stories</a>
-          <a class="mobile-link" href="{{ url_for('main.index') }}#pricing">Pricing</a>
+          <a class="mobile-link" href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
         {% endif %}
+        <a class="mobile-link" href="{{ url_for('main.docs') }}">Documentation</a>
+        <a class="mobile-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Open source</a>
       </nav>
       <div class="mobile-actions">
         {% if current_user.is_authenticated %}
@@ -198,7 +198,7 @@
             <button type="submit" class="btn btn-ghost btn-block">Sign out</button>
           </form>
         {% else %}
-          <a class="btn btn-primary btn-block" href="{{ url_for('main.register') }}">Get started free</a>
+          <a class="btn btn-primary btn-block" href="{{ url_for('main.register') }}">Create account</a>
           <a class="btn btn-ghost btn-block" href="{{ url_for('main.login') }}">Sign in</a>
         {% endif %}
       </div>
@@ -236,68 +236,60 @@
           </span>
           <span class="brand-word">Crowd<span>Counter</span></span>
         </a>
-        <p class="footer-blurb">Calm, precise crowd intelligence for people who have to be right in the field.</p>
-
-        <form class="newsletter" id="newsletter-form">
-          <label class="sr-only" for="newsletter-email">Email address</label>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
-          <input class="newsletter-input" id="newsletter-email" name="email" type="email" placeholder="Field notes, once a month" autocomplete="email" required>
-          <button class="btn btn-primary btn-sm" type="submit">Join</button>
-        </form>
-        <p class="newsletter-msg" id="newsletter-msg" role="status" aria-live="polite"></p>
+        <p class="footer-blurb">Open-source, self-hosted crowd counting for police officers and public-safety teams. Footage stays on your infrastructure; counts are assistive and require human verification.</p>
+        <p class="footer-note">Deploy on infrastructure you control. Follow lawful-use, privacy, retention, evidence, and departmental requirements.</p>
       </div>
 
       <div class="footer-cols">
         <div class="footer-col">
-          <h3>Product</h3>
-          <a href="{{ url_for('main.index') }}#features">Features</a>
-          <a href="{{ url_for('main.index') }}#how-it-works">How it works</a>
-          <a href="{{ url_for('main.index') }}#pricing">Pricing</a>
-          <a href="{{ url_for('main.index') }}#security">Security</a>
+          <h3>Operate</h3>
+          <a href="{{ url_for('main.dashboard') }}">Workspace</a>
+          <a href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
+          <a href="{{ url_for('main.dashboard') }}#recent">Recent analyses</a>
+          {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('main.login') }}">Sign in</a>
+            <a href="{{ url_for('main.register') }}">Create account</a>
+          {% endif %}
         </div>
         <div class="footer-col">
-          <h3>Company</h3>
-          <a href="{{ url_for('main.index') }}#story">Our story</a>
-          <a href="{{ url_for('main.index') }}#testimonials">Customer stories</a>
-          <a href="mailto:hello@crowdcounter.app">Contact</a>
+          <h3>Documentation</h3>
+          <a href="{{ url_for('main.docs') }}">Overview</a>
+          <a href="{{ url_for('main.docs') }}#tracking">How tracking works</a>
+          <a href="{{ url_for('main.docs') }}#counting">How counting works</a>
+          <a href="{{ url_for('main.docs') }}#review">Review output</a>
+          <a href="{{ url_for('main.docs') }}#deployment">Self-hosting</a>
+        </div>
+        <div class="footer-col">
+          <h3>Public safety</h3>
+          <a href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
+          <a href="{{ url_for('main.docs') }}#responsible-use">Verification checklist</a>
           <a href="{{ url_for('main.index') }}#faq">FAQ</a>
+          <a href="{{ url_for('main.privacy') }}#data">Data handling</a>
+          <a href="{{ url_for('main.terms') }}">Acceptable use</a>
         </div>
         <div class="footer-col">
-          <h3>Resources</h3>
-          <a href="{{ url_for('main.index') }}#how-it-works">Field guide</a>
+          <h3>Open source</h3>
+          <a href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Source code</a>
+          <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
           <a href="{{ url_for('main.sitemap_xml') }}">Sitemap</a>
           <a href="{{ url_for('main.robots_txt') }}">Robots</a>
-          <a href="{{ url_for('main.login') }}">Sign in</a>
-        </div>
-        <div class="footer-col">
-          <h3>Legal</h3>
-          <a href="{{ url_for('main.privacy') }}">Privacy policy</a>
-          <a href="{{ url_for('main.terms') }}">Terms of use</a>
-          <a href="{{ url_for('main.privacy') }}#data">Data handling</a>
-          <a href="mailto:hello@crowdcounter.app">Report an issue</a>
+          <a href="{{ url_for('main.privacy') }}">Privacy</a>
+          <a href="{{ url_for('main.terms') }}">Terms</a>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2026 Crowd Counter. All rights reserved.</p>
+      <p>&copy; 2026 Crowd Counter contributors. Open source; check the repository for licensing details.</p>
       <nav class="footer-legal" aria-label="Footer legal links">
+        <a href="{{ url_for('main.docs') }}">Docs</a>
         <a href="{{ url_for('main.privacy') }}">Privacy</a>
         <a href="{{ url_for('main.terms') }}">Terms</a>
-        <a href="mailto:hello@crowdcounter.app">Contact</a>
+        <a href="{{ url_for('main.privacy') }}#data">Data handling</a>
       </nav>
       <div class="footer-social">
-        <a class="icon-btn" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer" aria-label="Crowd Counter on GitHub">
+        <a class="icon-btn" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer" aria-label="Crowd Counter source code on GitHub">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.12 2.51.35 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-        </a>
-        <a class="icon-btn" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="Crowd Counter on LinkedIn">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6.5 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.5 4.78 5.75V21h-4v-5.7c0-1.36-.03-3.11-1.9-3.11-1.9 0-2.2 1.47-2.2 2.99V21h-4V9Z"/></svg>
-        </a>
-        <a class="icon-btn" href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Crowd Counter on X">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.25l-4.9-6.4L6.45 22H3.34l7.24-8.28L2.99 2h6.4l4.43 5.85L18.9 2Zm-1.1 17.84h1.72L7.42 4.06H5.58L17.8 19.84Z"/></svg>
-        </a>
-        <a class="icon-btn" href="mailto:hello@crowdcounter.app" aria-label="Email Crowd Counter">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg>
         </a>
       </div>
     </div>

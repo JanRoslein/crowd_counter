@@ -56,6 +56,11 @@ def _parse_roi(raw: str):
     return points
 
 
+@main_bp.route("/docs")
+def docs():
+    return render_template("docs.html")
+
+
 @main_bp.route("/register", methods=["GET", "POST"])
 def register():
     if current_user.is_authenticated:
@@ -317,7 +322,7 @@ def robots_txt():
 
 @main_bp.route("/sitemap.xml")
 def sitemap_xml():
-    pages = ["main.index", "main.login", "main.register", "main.privacy", "main.terms"]
+    pages = ["main.index", "main.docs", "main.login", "main.register", "main.privacy", "main.terms"]
     urls = "\n".join(
         f"  <url><loc>{url_for(page, _external=True)}</loc></url>" for page in pages
     )

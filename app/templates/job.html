@@ -30,7 +30,7 @@
       <div class="stats-grid">
         <div class="stat">
           <div class="stat-value" id="stat-unique">{% if job.unique_count is not none %}{{ job.unique_count }}{% else %}—{% endif %}</div>
-          <div class="stat-label">Unique people in area</div>
+          <div class="stat-label">Unique in area</div>
         </div>
         <div class="stat">
           <div class="stat-value" id="stat-concurrent">{% if job.max_concurrent_in_area is not none %}{{ job.max_concurrent_in_area }}{% else %}—{% endif %}</div>
@@ -64,7 +64,7 @@
 
       <div id="result-actions" {% if job.status != 'completed' %}style="display:none"{% endif %}>
         <div class="alert alert-success">
-          <strong>Analysis complete.</strong> The count shows unique people detected inside the marked area.
+          <strong>Analysis complete.</strong> Unique in area counts distinct temporary person tracks observed inside the marked area. Verify disputed numbers against the original; this is not an identity or legal finding.
         </div>
         <div class="btn-row mt-sm">
           <a class="btn btn-primary" id="download-json" href="{{ url_for('main.job_result_json', job_id=job.id) }}" {% if not job.result_json_filename %}style="display:none"{% endif %}>

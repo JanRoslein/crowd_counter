@@ -731,21 +731,11 @@ html[data-theme="dark"] .float-card { box-shadow: var(--shadow-soft), inset 0 1p
   box-shadow: var(--shadow-soft);
   transition: transform 0.28s var(--ease-standard), box-shadow 0.28s var(--ease-standard), border-color 0.28s var(--ease-standard);
 }
-.feature-card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-sky));
-  opacity: 0;
-  transition: opacity 0.28s var(--ease-standard);
-}
 .feature-card:hover {
   transform: translateY(-6px);
   border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
   box-shadow: var(--shadow-lift), 0 0 40px color-mix(in srgb, var(--color-sky) 18%, transparent);
 }
-.feature-card:hover::before { opacity: 1; }
 .feature-visual {
   display: grid;
   place-items: center;
@@ -1207,31 +1197,7 @@ html[data-theme="dark"] .feature-visual--review { color: var(--color-sky); }
 }
 .brand--footer { margin-bottom: 14px; }
 .footer-blurb { max-width: 34ch; color: var(--color-text-muted); font-size: 13px; line-height: 1.65; }
-.newsletter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 20px;
-  padding: 4px 4px 4px 14px;
-  border: var(--hairline);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface-2);
-  max-width: 360px;
-}
-.newsletter > svg { width: 17px; height: 17px; color: var(--color-text-muted); flex: 0 0 auto; }
-.newsletter-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-size: 12.5px;
-  padding: 8px 0;
-}
-.newsletter-input::placeholder { color: var(--color-text-muted); opacity: 1; }
-.newsletter-input:focus { outline: none; }
-.newsletter-msg { min-height: 1.1em; margin-top: 8px; color: var(--color-primary); font-size: 11.5px; }
-
+.footer-note { max-width: 34ch; margin-top: 12px; color: var(--color-text-muted); font-size: 12px; line-height: 1.55; }
 .footer-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .footer-col h3 {
   margin-bottom: 14px;

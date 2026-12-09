@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Documentation — Crowd Counter{% endblock %}
+{% block meta_description %}Documentation for Crowd Counter: video review workflow, ByteTrack tracking, counting-zone rules, unique-in-area and peak concurrency outputs, verification, responsible public-safety use, and self-hosting.{% endblock %}
+
+{% block content %}
+<div class="legal-shell docs-shell">
+  <article class="legal-card docs-card">
+    <h1>Documentation</h1>
+    <p>
+      Crowd Counter is an open-source, self-hosted review aid for police officers and public-safety teams.
+      It produces assistive people counts from lawfully obtained video; it does not identify people or establish
+      what occurred. This page explains the actual tracking and counting pipeline, outputs, verification checks,
+      and deployment boundaries.
+    </p>
+
+    <nav class="docs-index" aria-label="On this page">
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#workflow">Analysis workflow</a></li>
+        <li><a href="#input">Footage and counting zone</a></li>
+        <li><a href="#tracking">How tracking works</a></li>
+        <li><a href="#counting">How counting works</a></li>
+        <li><a href="#review">Review output</a></li>
+        <li><a href="#responsible-use">Responsible use</a></li>
+        <li><a href="#deployment">Self-hosting</a></li>
+      </ul>
+    </nav>
+
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>
+        Upload a video, mark a four-point counting area on a preview frame, and run analysis. A background Celery
+        worker preserves your original upload, creates a normalized H.264 working copy, runs local person detection
+        and ByteTrack tracking, checks tracked people against your zone, writes an annotated result video, and saves
+        a JSON summary. Web requests, processing, files, model weights, PostgreSQL, and Redis can all remain on
+        infrastructure you control. No external inference API is called.
+      </p>
+      <p>
+        The two headline numbers are <strong>Unique in area</strong> and <strong>Max in area at once</strong>.
+        They are not counts of verified individuals, identities, legal violations, or incidents. Frames that are
+        missed, people who cannot be seen, tracking errors, and an incorrectly placed zone can change the result.
+      </p>
+    </section>
+
+    <section id="workflow">
+      <h2>Analysis workflow</h2>
+      <ol>
+        <li>
+          <strong>Prepare authorized footage.</strong> Upload MP4, MOV, AVI, MKV, M4V, or WebM, within the
+          deployment's upload-size limit. Keep an unchanged original according to your records-management policy.
+          Stable video with people clearly visible, a suitable angle, adequate lighting, and limited obstruction
+          gives the review a better starting point.
+        </li>
+        <li>
+          <strong>Choose a frame and mark the area.</strong> Click four points on the preview in order around a
+          non-zero-area quadrilateral, or use the rectangle shortcut. Drag a point to adjust it. The app rejects
+          missing, out-of-range, collinear, or effectively zero-area points. Remember which people you intend to
+          include: presence in frame is not the same as presence inside the zone.
+        </li>
+        <li>
+          <strong>Run analysis.</strong> The worker normalizes video to a browser-safe H.264 MP4, reads FPS,
+          dimensions, duration, and frame count, runs frame-by-frame person detection and tracking, and applies
+          your normalized zone. Progress is shown while the job runs. Only processed frames can contribute.
+        </li>
+        <li>
+          <strong>Review and correct.</strong> Compare original, normalized, and annotated output; inspect disputed
+          frames; check zone placement and sampled counts; record your own verification and final assessment using
+          your department's procedures. Crowd Counter does not let a count override human judgement.
+        </li>
+      </ol>
+    </section>
+
+    <section id="input">
+      <h2>Footage and counting-zone requirements</h2>
+      <h3>Video</h3>
+      <p>
+        The web uploader accepts common video extensions; the worker uses ffmpeg to normalize footage. MP4 (H.264)
+        footage that plays reliably is a good starting point. Source resolution is not required to match output
+        resolution, but tiny, blurred, compressed, rapidly moving, or heavily occluded people are harder to track.
+        Inference resolution (<code>IMG_SIZE</code>) and detector/model choices are operator settings; higher
+        settings can improve recall on small people at additional compute cost but do not guarantee accuracy.
+      </p>
+
+      <h3>Counting zone</h3>
+      <ul>
+        <li>Exactly four points; any ordered, non-zero-area quadrilateral, not only a rectangle.</li>
+        <li>Coordinates are normalized to the frame: each <code>x</code> and <code>y</code> value is between 0 and 1.</li>
+        <li>The same normalized zone can apply to different source resolutions, but it must match what you want in this particular view.</li>
+        <li>The test is in image space, not real-world ground geometry. It does not measure distance, camera calibration, location, or where a person's feet touch the ground.</li>
+        <li>A person contributes only when their detected bounding-box center is inside or on the polygon boundary.</li>
+        <li>Zone choice cannot recover people the detector never saw or people outside your intended area; it can also exclude in-frame people outside the zone.</li>
+      </ul>
+    </section>
+
+    <section id="tracking">
+      <h2>How tracking works</h2>
+      <ol>
+        <li>
+          <strong>Person detection.</strong> An Ultralytics-compatible YOLO detector scans each frame. Model weights
+          are loaded from disk; <code>YOLO_MODEL_PATH</code> selects the checkpoint. Person-class IDs are filtered
+          with <code>PERSON_CLASSES</code> (COCO person is class <code>0</code>; suitable fine-tunes can use
+          additional classes). <code>CONFIDENCE</code> sets the detector confidence threshold, <code>IOU</code>
+          sets inference IoU, and <code>IMG_SIZE</code> controls inference size. A detection is a temporary person
+          bounding box, not a verified name or identity.
+        </li>
+        <li>
+          <strong>Temporary IDs.</strong> ByteTrack associates current detections with existing tracks and assigns
+          temporary track IDs. Detection confidence and box matching help association. The shipped
+          <code>trackers/bytetrack_person.yaml</code> uses <code>track_high_thresh=0.25</code>,
+          <code>track_low_thresh=0.1</code>, <code>new_track_thresh=0.3</code>, <code>track_buffer=60</code>,
+          <code>match_thresh=0.8</code>, and <code>fuse_score=false</code>. <code>track_buffer</code> is a number
+          of frames for retaining lost tracks, not a guarantee that IDs survive an absence. <code>TRACKER_CONFIG</code>
+          can point to another compatible configuration.
+        </li>
+        <li>
+          <strong>Continuity and failure.</strong> If association succeeds, the person can keep their temporary ID;
+          short gaps may be bridged. If the person leaves tracking range, is occluded, is missed, or cannot be
+          re-associated, a track can end; returning people can receive a new ID. Tracks can also split or merge.
+          IDs are scoped to this analysis, are not face recognition or person re-identification, and are not
+          correlated across jobs. No separate real-world identity is inferred.
+        </li>
+        <li>
+          <strong>Center test.</strong> For each box, Crowd Counter uses the pixel-space center
+          <code>((x1 + x2) / 2, (y1 + y2) / 2)</code>. The center point, not a shoulder, foot, hand, or the whole
+          body, must enter the polygon. Boxes are drawn around people; center dots show what is tested. Inside
+          boxes are shown green, outside boxes grey; a visible inside box still contributes to counts only when it
+          has a temporary tracked ID. Annotated output also shows temporary ID, confidence, tracked center, zone,
+          and running totals.
+        </li>
+      </ol>
+    </section>
+
+    <section id="counting">
+      <h2>How counting works</h2>
+      <h3><code>unique_count</code> — Unique in area</h3>
+      <p>
+        The number of <strong>distinct temporary track IDs</strong> whose bounding-box center was inside the
+        four-point zone in at least one processed frame. Once a valid tracked ID has been inside, it remains in
+        this job's unique set for the rest of the video; leaving and re-entering does not add another count.
+      </p>
+      <ul>
+        <li><strong>It is not an entry counter.</strong> Re-entries, repeated passes, and number of times a person crosses a boundary do not increase <code>unique_count</code>.</li>
+        <li><strong>It is not verified identity.</strong> One real person can contribute more than one temporary ID if tracking splits or fails; two people cannot be ruled out simply because a count looks plausible.</li>
+        <li><strong>It is per analysis.</strong> The same person in another job is counted separately. People inside a zone without a temporary ID do not contribute.</li>
+        <li><strong>ID switches can overcount; missed detections can undercount.</strong> False-positive tracks can add counts; missed or merged people can remove them. A person not inside in any processed frame does not contribute.</li>
+      </ul>
+
+      <h3><code>max_concurrent_in_area</code> — Max in area at once</h3>
+      <p>
+        The maximum number of <strong>valid tracked people</strong> inside the zone in any single processed frame.
+        It measures peak concurrency among tracked detections, not total distinct people during the clip. A frame
+        containing untracked inside boxes does not contribute those boxes to this metric. Missed people, ID problems,
+        false positives, skipped or dropped frames, and frame sampling can affect it; it does not independently
+        certify physical occupancy. The worker checks every frame Ultralytics returns; it does not require a
+        separate per-frame report.
+      </p>
+
+      <h3>JSON output</h3>
+      <ul>
+        <li><code>unique_count</code>: distinct inside temporary track IDs.</li>
+        <li><code>max_concurrent_in_area</code>: peak inside temporary tracks in one frame.</li>
+        <li><code>frame_count</code>, <code>duration_seconds</code>, <code>fps</code>: processed/video timing information.</li>
+        <li><code>roi_points_norm</code>: your four normalized zone points.</li>
+        <li><code>samples</code>: periodic samples with <code>frame</code>, cumulative <code>unique_in_area</code>, and current <code>in_area_now</code>; samples are recorded every 10 frames (and at the final frame when total frames are known), not a complete per-frame log.</li>
+        <li><code>model_path</code>, <code>tracker</code>, <code>confidence</code>, <code>iou</code>, <code>imgsz</code>, <code>person_classes</code>, <code>device</code>, and <code>half</code>: model and inference settings retained for review.</li>
+      </ul>
+      <p>
+        The job page and dashboard show the stored headline counts, frame count, duration, progress, source filename,
+        creation time, status, and any error. Dashboard totals across jobs do not mean distinct people across videos.
+      </p>
+    </section>
+
+    <section id="review">
+      <h2>Review output</h2>
+      <p><strong>Outputs available after completion:</strong></p>
+      <ul>
+        <li>The original uploaded video remains stored; the job page serves the normalized working copy when available.</li>
+        <li>The annotated MP4 shows boxes, temporary IDs, confidence, centers, zone, and running totals; it contains no newly generated narration or identity finding.</li>
+        <li>The downloadable JSON summary contains the fields above. It is not a chain-of-custody record or a certified accuracy report.</li>
+      </ul>
+
+      <h3>Verification checklist</h3>
+      <ul>
+        <li>Confirm authorized access, appropriate policy, lawful collection, and permission to process the footage.</li>
+        <li>Check that original footage is unchanged and identify it according to your records rules.</li>
+        <li>Check zone corners against the intended ground area; check camera view, resolution, lighting, motion, blur, compression, occlusion, and density.</li>
+        <li>Review disputed moments frame by frame in the original, including boundary crossings, entries/exits, re-entries, people hidden by others, and any frames not processed.</li>
+        <li>Check annotated boxes and temporary IDs for missed people, false positives, ID splits/merges, ID switches, merged tracks, and people counted in the wrong area.</li>
+        <li>Compare <code>unique_count</code>, <code>max_concurrent_in_area</code>, samples, model, tracker, confidence, IoU, inference size, classes, zone, FPS, duration, and frame count.</li>
+        <li>Apply any manual corrections and record reviewer, method, reason, time, and final count according to departmental procedure; preserve evidence handling separately.</li>
+      </ul>
+      <p>
+        Critical numbers must not rest on automated output alone. Crowd Counter does not provide an official
+        occupancy determination, crime finding, custody transfer, legal admissibility check, or replacement for
+        an officer's review of source material.
+      </p>
+    </section>
+
+    <section id="responsible-use">
+      <h2>Responsible use for police and public safety</h2>
+      <ul>
+        <li><strong>Authorization:</strong> process only footage you are entitled to access and analyse; restrict workspace accounts, server access, uploads, results, logs, backups, and exports.</li>
+        <li><strong>Purpose and proportionality:</strong> use the tool for a defined, lawful purpose; avoid indiscriminate collection or reuse. This application only filters person class; it does not perform surveillance matching.</li>
+        <li><strong>No identity or intent inference:</strong> do not infer who someone is, political/private attributes, religion, health, affiliation, lawful compliance, or intent from temporary tracks or counts.</li>
+        <li><strong>Human judgement:</strong> verify original footage and context; automated counts can be wrong and cannot establish facts, guilt, liability, or responsibility.</li>
+        <li><strong>Policy and rights:</strong> check departmental rules, privacy and data-protection obligations, disclosure, retention, evidence standards, records-management rules, labour/community concerns, and any requirements for independent review.</li>
+        <li><strong>Data lifecycle:</strong> know where originals, normalized files, annotated outputs, JSON, database records, logs, caches, backups, and model files are stored; apply access control, retention, deletion, audit, and incident-response procedures.</li>
+      </ul>
+      <p>
+        See <a href="{{ url_for('main.privacy') }}">Privacy policy</a>, <a href="{{ url_for('main.terms') }}">Terms of use</a>,
+        and the repository's own documentation before operational use. Confidential or sensitive footage requires
+        appropriate deployment controls.
+      </p>
+    </section>
+
+    <section id="deployment">
+      <h2>Self-hosting and open source</h2>
+      <p>
+        Crowd Counter uses Flask, PostgreSQL, Redis, Celery, ffmpeg, and local model weights. The repository
+        includes Docker Compose templates for CPU and GPU deployments; the main compose file provides web, worker,
+        database, and Redis services. Build and start the included deployment with <code>docker compose up --build</code>,
+        after preparing <code>.env</code>, secrets, model weights, uploads/results directories, and infrastructure
+        appropriate for your deployment. Check the repository README for exact CPU/CUDA image choices and current
+        model-weight instructions.
+      </p>
+      <p>
+        Relevant operator settings include <code>SECRET_KEY</code>, <code>DATABASE_URL</code>, Redis/Celery URLs,
+        <code>UPLOAD_DIR</code>, <code>RESULT_DIR</code>, <code>MAX_CONTENT_LENGTH_MB</code>,
+        <code>YOLO_MODEL_PATH</code>, <code>TRACKER_CONFIG</code>, <code>CONFIDENCE</code>, <code>IOU</code>,
+        <code>IMG_SIZE</code>, <code>PERSON_CLASSES</code>, <code>DEVICE</code>, and <code>RETENTION_DAYS</code>.
+        Put the app behind HTTPS and an appropriate reverse proxy/access-control layer in production. Accounts
+        scope jobs to users; they are not a substitute for departmental access management.
+      </p>
+      <p>
+        Retention is not automatic cleanup by this web page. <code>scripts/cleanup_expired.py</code> can remove
+        jobs and associated files older than the configured retention period when run according to README;
+        schedule it separately if required, after testing. Backups and copies must be covered too.
+      </p>
+      <p>
+        <a href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Source repository</a>
+        · <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
+        · Check the repository for licensing, contribution, and deployment details.
+      </p>
+    </section>
+
+    <p style="margin-top: 32px;"><a href="{{ url_for('main.index') }}">← Back to the homepage</a></p>
+  </article>
+</div>
+{% endblock %}

@@ -8,7 +8,7 @@
     <div>
       <p class="eyebrow">Analysis workspace</p>
       <h1>Welcome back, {{ current_user.username }}.</h1>
-      <p>Upload a clip, mark the zone that matters, and let the pipeline handle the rest. Results include an annotated video and a report you can keep.</p>
+      <p>Upload authorized footage, mark the zone that matters, and review a first-pass count. Results include an annotated video and a JSON report; verify disputed numbers against the original.</p>
       <div class="btn-row" style="margin-top: 20px;">
         <a class="btn btn-primary" href="#upload">
           Start a new analysis
@@ -43,7 +43,7 @@
         <h2>New analysis</h2>
         <span class="badge badge-queued">Step 1 of 2</span>
       </div>
-      <p class="muted small">Accepted formats: {{ allowed_extensions | join(', ') }}. Maximum size: {{ max_mb }} MB. MP4 (H.264) FPV drone footage with a clear view of people gives the best results.</p>
+      <p class="muted small">Accepted formats: {{ allowed_extensions | join(', ') }}. Maximum size: {{ max_mb }} MB. MP4 (H.264) footage with a clear view of people gives the best results. Preserve your original according to policy.</p>
 
       <form method="post" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" id="upload-form" class="form-stack" style="margin-top: 20px;">
         <label class="field">
@@ -79,10 +79,10 @@
     <aside class="card">
       <h2>How it works</h2>
       <ol class="steps" style="margin-top: 16px;">
-        <li><strong>Upload</strong> a drone video file. The worker converts it to a standard MP4 for processing.</li>
+        <li><strong>Upload</strong> an authorized video file. The worker converts it to a standard MP4 for processing.</li>
         <li><strong>Mark the area</strong> where people should be counted by placing four points.</li>
-        <li><strong>Run analysis.</strong> Every person is detected and tracked; unique entries are counted.</li>
-        <li><strong>Review results.</strong> Open the job for the count, peak concurrency, and the annotated video.</li>
+        <li><strong>Run analysis.</strong> People are detected and tracked; distinct temporary person tracks inside the zone are counted.</li>
+        <li><strong>Review results.</strong> Open the job for unique count, peak concurrency, annotated video, and JSON.</li>
       </ol>
 
       <div class="note">

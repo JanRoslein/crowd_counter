@@ -1,13 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Create account — Crowd Counter{% endblock %}
-{% block meta_description %}Create a Crowd Counter account to start turning drone footage into clear people counts.{% endblock %}
+{% block meta_description %}Create a Crowd Counter account for authorized video review, people counting, and annotated output.{% endblock %}
 
 {% block content %}
 <div class="auth-shell">
   <div class="auth-card">
-    <p class="eyebrow">New account</p>
-    <h1>Start counting calmly.</h1>
-    <p>Create an account to run your first analysis. Three analyses are included, no card required.</p>
+    <h1>Create your review workspace.</h1>
+    <p>Create an account to analyse authorized footage, mark counting zones, and review output. Accounts are for use within your controlled deployment.</p>
     <form method="post" class="form-stack" style="margin-top: 24px;">
       <label class="field">
         <span>Username</span>
@@ -30,16 +29,16 @@
   </div>
 
   <div class="auth-aside">
-    <p class="eyebrow">What you can do</p>
-    <h2>From raw footage to a defensible number.</h2>
+    <h2>From recorded footage to a reviewable count.</h2>
     <ul class="checklist">
-      <li>Count unique people entering a marked area.</li>
-      <li>Track movement across frames with stable IDs.</li>
-      <li>Download the annotated result video and JSON report.</li>
+      <li>Count distinct tracked people inside a marked area.</li>
+      <li>Review temporary person-tracking IDs across frames.</li>
+      <li>Check annotated video and JSON output against source.</li>
+      <li>See peak concurrency as well as total unique tracked people.</li>
     </ul>
     <div class="auth-aside-note">
       <strong>No external inference.</strong>
-      <p>Model weights are baked into the container, so video is analysed where it already lives.</p>
+      <p>The worker runs in your own environment; video is not sent to a third-party inference API. Human verification remains required.</p>
     </div>
   </div>
 </div>
