@@ -25,7 +25,7 @@ services:
 
   web:
     build: .
-    command: gunicorn --bind 0.0.0.0:5000 --workers 2 --timeout 300 wsgi:app
+    command: gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 8 --timeout 300 wsgi:app
     env_file:
       - .env
     environment:

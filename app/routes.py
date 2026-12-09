@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import uuid
@@ -8,6 +9,7 @@ from flask import (
     Response,
     current_app,
     flash,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -114,24 +116,50 @@ def index():
 @main_bp.route("/dashboard")
 @login_required
 def dashboard():
-    all_jobs = (
-        AnalysisJob.query.filter_by(user_id=current_user.id)
-        .order_by(AnalysisJob.created_at.desc())
-        .all()
+    page = request.args.get("page", 1, type=int)
+    if page < 1:
+        page = 1
+    per_page = 20
+
+    base_q = AnalysisJob.query.filter_by(user_id=current_user.id)
+    pagination = base_q.order_by(AnalysisJob.created_at.desc()).paginate(
+        page=page, per_page=per_page, error_out=False
+    )
+
+    # SQL-side aggregates instead of loading every row into Python.
+    from sqlalchemy import case, func
+
+    stats_row = (
+        db.session.query(
+            func.count(AnalysisJob.id),
+            func.sum(case((AnalysisJob.status == "completed", 1), else_=0)),
+            func.sum(
+                case(
+                    (
+                        AnalysisJob.status.in_(["queued", "processing", "normalizing", "analyzing"]),
+                        1,
+                    ),
+                    else_=0,
+                )
+            ),
+            func.coalesce(func.sum(AnalysisJob.unique_count), 0),
+        )
+        .filter(AnalysisJob.user_id == current_user.id)
+        .one()
     )
     stats = {
-        "total": len(all_jobs),
-        "completed": sum(1 for job in all_jobs if job.status == "completed"),
-        "active": sum(
-            1
-            for job in all_jobs
-            if job.status in {"queued", "processing", "normalizing", "analyzing"}
-        ),
-        "people": sum((job.unique_count or 0) for job in all_jobs),
+        "total": stats_row[0],
+        "completed": int(stats_row[1] or 0),
+        "active": int(stats_row[2] or 0),
+        # NOTE: sums unique_count across clips — the same person appearing in
+        # several videos is counted multiple times (hence the relabeled UI text).
+        "people": int(stats_row[3] or 0),
     }
+
     return render_template(
         "index.html",
-        jobs=all_jobs[:20],
+        jobs=pagination.items,
+        pagination=pagination,
         stats=stats,
         allowed_extensions=sorted(current_app.config["ALLOWED_EXTENSIONS"]),
         max_mb=current_app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024),
@@ -194,7 +222,7 @@ def job_detail(job_id: int):
 @login_required
 def job_status(job_id: int):
     job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
-    return {
+    payload = {
         "id": job.id,
         "status": job.status,
         "progress": job.progress,
@@ -205,6 +233,15 @@ def job_status(job_id: int):
         "result_json_url": url_for("main.job_result_json", job_id=job.id) if job.result_json_filename else None,
         "completed": job.status in {"completed", "failed"},
     }
+    # ETag from mutable fields so unchanged polls get a cheap 304.
+    etag_src = f"{job.status}|{job.progress}|{job.updated_at.isoformat() if job.updated_at else ''}|{job.error_message or ''}"
+    etag = f'"{hashlib.sha1(etag_src.encode()).hexdigest()[:16]}"'
+    if request.headers.get("If-None-Match") == etag:
+        return Response(status=304, headers={"ETag": etag})
+    resp = jsonify(payload)
+    resp.headers["ETag"] = etag
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 @main_bp.route("/jobs/<int:job_id>/result/video")

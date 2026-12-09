@@ -46,3 +46,7 @@ class Config:
 
     # Result video encoding: "ffmpeg" (H.264 pipe, browser-playable) or "cv2" (legacy mp4v).
     RESULT_WRITER = os.getenv("RESULT_WRITER", "ffmpeg")
+
+    # Retention: jobs (and their files) older than this are deleted by
+    # scripts/cleanup_expired.py (run via cron/systemd timer; see README).
+    RETENTION_DAYS = int(os.getenv("RETENTION_DAYS", "30"))

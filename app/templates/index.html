@@ -30,9 +30,9 @@
         <strong>{{ stats.active }}</strong>
         <span>In progress</span>
       </div>
-      <div class="mini-stat">
+      <div class="mini-stat" title="Sum of unique counts across all analyses. The same person in several videos is counted more than once.">
         <strong>{{ '{:,}'.format(stats.people) }}</strong>
-        <span>People counted</span>
+        <span>Person-counts (may overlap)</span>
       </div>
     </div>
   </section>
@@ -142,6 +142,17 @@
       <div class="note" style="margin-top: 0;">
         <strong>No analyses yet.</strong>
         <p>Upload a video above to create your first counting job.</p>
+      </div>
+    {% endif %}
+    {% if pagination and pagination.pages > 1 %}
+      <div class="btn-row" style="margin-top: 16px; justify-content: space-between;">
+        {% if pagination.has_prev %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.prev_num) }}">&larr; Newer</a>
+        {% else %}<span></span>{% endif %}
+        <span class="muted small">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        {% if pagination.has_next %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.next_num) }}">Older &rarr;</a>
+        {% else %}<span></span>{% endif %}
       </div>
     {% endif %}
   </section>

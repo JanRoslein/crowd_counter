@@ -161,6 +161,7 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 - Processing time depends on video length/resolution and CPU/GPU. The worker runs with concurrency 1 by default.
 - `MAX_CONTENT_LENGTH_MB` controls upload size (default 1024 MB).
 - For GPU in Docker, use an NVIDIA base image / runtime and install the matching CUDA PyTorch wheels.
+- **Retention:** uploads/results accumulate on disk. Run `python scripts/cleanup_expired.py` (add `--dry-run` to preview) on a schedule to delete jobs and their files older than `RETENTION_DAYS` (default 30). Example cron: `17 3 * * * cd /app && python scripts/cleanup_expired.py`.
 
 ## Security
 

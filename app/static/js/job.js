@@ -102,6 +102,7 @@
   async function poll() {
     try {
       const res = await fetch(cfg.statusUrl, { credentials: 'same-origin' });
+      if (res.status === 304) return false; // unchanged since last poll (ETag hit)
       if (!res.ok) return false;
       const data = await res.json();
       return applyData(data);
@@ -111,10 +112,23 @@
   }
 
   if (cfg.initialStatus !== 'completed' && cfg.initialStatus !== 'failed') {
-    const timer = setInterval(async function () {
+    // Fast polling for the first minute, then back off to reduce server load
+    // on long jobs. Stops when the job completes or fails.
+    const FAST_MS = 2000;
+    const SLOW_MS = 5000;
+    const slowAfter = Date.now() + 60000;
+    let timer = null;
+    async function tick() {
       const done = await poll();
-      if (done) clearInterval(timer);
-    }, 2000);
+      if (done) { clearInterval(timer); return; }
+      const interval = Date.now() < slowAfter ? FAST_MS : SLOW_MS;
+      if (timer !== null && tick._last !== interval) {
+        clearInterval(timer);
+        timer = setInterval(tick, interval);
+      }
+      tick._last = interval;
+    }
+    timer = setInterval(tick, FAST_MS);
     poll();
   } else {
     drawRoi();
