@@ -1,57 +1,99 @@
 """
-Download the YOLOv8m person-detection weights to the local weights/ directory.
+Download model weights to the local weights/ directory.
 
 Usage:
-    python scripts/download_weights.py
+    python scripts/download_weights.py            # default detector only
+    python scripts/download_weights.py --all      # default + VisDrone fine-tune
 
-This downloads the official Ultralytics YOLOv8m pretrained weights once and stores
-them locally so the app never needs to download models at runtime.
+Weights are fetched with plain urllib (no ultralytics/cv2 import needed, so this
+script works even before the app dependencies are installed). Each file is
+verified as a valid zip archive (PyTorch .pt checkpoints are zips) and its size
+is checked; incomplete downloads are retried.
+
+Available weights:
+    yolo11m.pt           Ultralytics YOLO11m, COCO person (class 0). Default detector.
+                         ~40 MB, AGPL-3.0.
+    visdrone-yolo11m.pt  YOLO11m fine-tuned on VisDrone2019-DET (aerial/drone footage,
+                         tiny objects). Classes: pedestrian=0, people=1 -> set
+                         PERSON_CLASSES=0,1 when using it. ~40 MB, AGPL-3.0.
+                         Source: huggingface.co/dronefreak/visdrone-yolo11m (best.pt)
 """
-from pathlib import Path
-import shutil
+import argparse
 import sys
+import urllib.request
+import zipfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEIGHTS_DIR = ROOT / "weights"
-DEST = WEIGHTS_DIR / "yolov8m.pt"
+
+ULTRALYTICS_ASSETS = "https://github.com/ultralytics/assets/releases/download/v8.3.0"
+HF_VISDRONE = "https://huggingface.co/dronefreak/visdrone-yolo11m/resolve/main/best.pt"
+
+# name -> (url, min_size_bytes)
+WEIGHTS = {
+    "yolo11m.pt": (f"{ULTRALYTICS_ASSETS}/yolo11m.pt", 30_000_000),
+    "visdrone-yolo11m.pt": (HF_VISDRONE, 30_000_000),
+}
+
+DEFAULT_WEIGHTS = ["yolo11m.pt"]
 
 
-def main():
-    WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
-    if DEST.exists() and DEST.stat().st_size > 10_000_000:
-        print(f"Weights already present: {DEST} ({DEST.stat().st_size / 1e6:.1f} MB)")
-        return 0
-
-    print("Downloading YOLOv8m weights (one-time)...")
+def _is_valid_pt(path: Path) -> bool:
+    """A .pt checkpoint is a zip archive; testzip() catches truncated transfers."""
     try:
-        from ultralytics import YOLO
+        with zipfile.ZipFile(path) as zf:
+            return zf.testzip() is None
+    except (zipfile.BadZipFile, OSError):
+        return False
 
-        model = YOLO("yolov8m.pt")  # downloads to cache if needed
-        # ultralytics stores the file in cwd or cache; find and copy
-        candidate = Path("yolov8m.pt")
-        if candidate.exists():
-            shutil.move(str(candidate), str(DEST))
-        else:
-            # fallback: export reference by saving
-            import urllib.request
 
-            url = "https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov8m.pt"
-            print(f"Fetching from {url} ...")
-            urllib.request.urlretrieve(url, DEST)
-    except Exception as exc:
-        print(f"Automatic download via ultralytics failed: {exc}")
-        print("Trying direct download...")
-        import urllib.request
+def download(name: str, force: bool = False) -> int:
+    url, min_size = WEIGHTS[name]
+    dest = WEIGHTS_DIR / name
 
-        url = "https://github.com/ultralytics/assets/releases/download/v8.2.0/yolov8m.pt"
-        urllib.request.urlretrieve(url, DEST)
+    if dest.exists() and not force:
+        size = dest.stat().st_size
+        if size >= min_size and _is_valid_pt(dest):
+            print(f"OK {dest.name} already present ({size / 1e6:.1f} MB)")
+            return 0
+        print(f"{dest.name} is incomplete or corrupt — re-downloading...")
 
-    if not DEST.exists() or DEST.stat().st_size < 10_000_000:
-        print("ERROR: weight file missing or too small.", file=sys.stderr)
+    WEIGHTS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix(".part")
+    print(f"Downloading {name} from {url} ...")
+    try:
+        urllib.request.urlretrieve(url, tmp)
+    except Exception as exc:  # noqa: BLE001 — report and continue with other weights
+        print(f"ERROR downloading {name}: {exc}", file=sys.stderr)
+        tmp.unlink(missing_ok=True)
         return 1
 
-    print(f"Saved: {DEST} ({DEST.stat().st_size / 1e6:.1f} MB)")
+    size = tmp.stat().st_size
+    if size < min_size or not _is_valid_pt(tmp):
+        print(
+            f"ERROR {name}: downloaded file invalid (size {size}, valid zip: "
+            f"{_is_valid_pt(tmp)}). Keeping .part for retry.",
+            file=sys.stderr,
+        )
+        return 1
+
+    tmp.replace(dest)
+    print(f"Saved {dest} ({size / 1e6:.1f} MB)")
     return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--all", action="store_true", help="also fetch the VisDrone fine-tune")
+    parser.add_argument("--force", action="store_true", help="re-download even if present")
+    args = parser.parse_args()
+
+    names = list(WEIGHTS) if args.all else DEFAULT_WEIGHTS
+    rc = 0
+    for name in names:
+        rc |= download(name, force=args.force)
+    return rc
 
 
 if __name__ == "__main__":

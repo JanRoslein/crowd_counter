@@ -46,12 +46,17 @@ def run_analysis(
     tracker: str = DEFAULT_TRACKER,
     conf: float = 0.25,
     iou: float = 0.45,
+    imgsz: int = 640,
+    person_classes: Optional[List[int]] = None,
     progress_cb: Optional[Callable[[int], None]] = None,
 ) -> AnalysisResult:
     """
     Run person detection+tracking and count unique people entering the ROI.
     ROI is a polygon of 4 normalized points (x,y in [0,1]).
     Counting rule: a track is counted once when its bbox center enters the ROI.
+
+    imgsz: inference resolution; raise for tiny aerial/FPV subjects (e.g. 1280).
+    person_classes: class ids treated as person (COCO: [0]; VisDrone fine-tunes: [0, 1]).
     """
     from ultralytics import YOLO  # imported lazily so app can boot without model for non-worker paths
 
@@ -99,7 +104,8 @@ def run_analysis(
             tracker=tracker,
             conf=conf,
             iou=iou,
-            classes=[0],  # person
+            imgsz=imgsz,
+            classes=person_classes if person_classes is not None else [0],  # person
             persist=True,
             verbose=False,
         )
@@ -185,6 +191,8 @@ def run_analysis(
         "tracker": tracker,
         "confidence": conf,
         "iou": iou,
+        "imgsz": imgsz,
+        "person_classes": person_classes if person_classes is not None else [0],
     }
     json_path = Path(output_json_path)
     json_path.parent.mkdir(parents=True, exist_ok=True)

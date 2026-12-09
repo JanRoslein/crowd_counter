@@ -90,6 +90,8 @@ def process_video_job(job_id: int) -> None:
                 tracker=app.config["TRACKER_CONFIG"],
                 conf=app.config["CONFIDENCE"],
                 iou=app.config["IOU"],
+                imgsz=app.config["IMG_SIZE"],
+                person_classes=app.config["PERSON_CLASSES"],
                 progress_cb=on_progress,
             )
 

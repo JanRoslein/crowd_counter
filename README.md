@@ -9,7 +9,7 @@ Built for clear, operator-friendly use (police/officers): simple workflow, large
 - **Auth:** register / login / logout (Flask-Login, password hashing).
 - **Video upload:** common formats accepted (`mp4`, `mov`, `avi`, `mkv`, `m4v`, `webm`). Backend normalizes uploads to a browser-safe H.264 MP4 with ffmpeg.
 - **Area selection:** draw a **4-point polygon** on the video preview and drag points to adjust (rectangle quick-set included).
-- **People detection + tracking:** YOLOv8m (person class, bbox) + ByteTrack multi-object tracking.
+- **People detection + tracking:** YOLO11m (person class, bbox) + ByteTrack multi-object tracking.
 - **Counting:** unique people whose track enters the marked area (plus max concurrent in area). Annotated result video and JSON report.
 - **Stack:** Flask + Postgres + Redis + Celery worker. All Python.
 - **Local weights:** model weights are stored in `weights/` and loaded from disk (no runtime download).
@@ -62,10 +62,33 @@ Download the detector weights once into `weights/` (required before running anal
 
 ```bash
 conda activate crowd-counter
-python scripts/download_weights.py
+python scripts/download_weights.py          # default: yolo11m.pt (COCO person)
+python scripts/download_weights.py --all    # + VisDrone fine-tune for aerial footage
 ```
 
-This saves `weights/yolov8m.pt` (Ultralytics YOLOv8m, COCO person). The worker loads this file from disk.
+This saves `weights/yolo11m.pt` (Ultralytics YOLO11m, COCO person). The worker loads
+this file from disk. The script is dependency-free (plain urllib) and verifies zip
+integrity of each checkpoint.
+
+**Model choice / accuracy tuning (env vars only, no code changes):**
+- `YOLO_MODEL_PATH` — detector weights. Default `weights/yolo11m.pt`. For aerial/FPV
+  footage with tiny people, use the VisDrone-fine-tuned `weights/visdrone-yolo11m.pt`
+  (trained on VisDrone2019-DET; mAP@50 48.0 / F1 53.3 on that hard aerial benchmark).
+- `PERSON_CLASSES` — class ids counted as person. COCO models: `0` (default). The
+  VisDrone fine-tune has two person classes (`pedestrian=0`, `people=1`) → set `0,1`.
+- `IMG_SIZE` — inference resolution, default `640`. Raise to `1280` for tiny top-down
+  subjects (~3-4x slower, much better recall on small people).
+- `CONFIDENCE` — detection threshold. Default `0.25`.
+
+**Recommended settings per footage type (measured on this repo's test clips):**
+
+| Footage | YOLO_MODEL_PATH | PERSON_CLASSES | CONFIDENCE | Notes |
+|---|---|---|---|---|
+| Normal / oblique aerial, people clearly visible | `weights/yolo11m.pt` (default) | `0` (default) | `0.25` (default) | ~22-32 fps @1080p on RTX 5070 Ti |
+| Top-down / nadir drone, tiny people | `weights/visdrone-yolo11m.pt` | `0,1` | `0.7` | Precision-first: COCO models detect ~nothing here; at conf 0.7 every box is a real person (no false positives on cars/markings), but the count is a conservative lower bound, not a full census. Lower conf (0.25-0.5) raises recall but duplicates/ID-switching inflate unique counts badly in dense crowds. |
+
+Counts from nadir FPV footage are assistive estimates only — verify critical numbers
+manually (see Counting rule above).
 
 ## 3) Run with Docker (recommended: Flask + Postgres + Redis + worker)
 
@@ -130,7 +153,7 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 
 ## Notes / limits
 
-- The default model is YOLOv8m (COCO `person`). For very dense crowds or unusual angles, consider a larger/fine-tuned model (swap the weights file and `YOLO_MODEL_PATH`).
+- The default model is YOLO11m (COCO `person`). For aerial/FPV footage with tiny people, use the VisDrone fine-tune (`YOLO_MODEL_PATH=weights/visdrone-yolo11m.pt`, `PERSON_CLASSES=0,1`) and/or raise `IMG_SIZE=1280`. For very dense crowds or unusual angles, consider a larger/fine-tuned model (swap the weights file and `YOLO_MODEL_PATH`).
 - Processing time depends on video length/resolution and CPU/GPU. The worker runs with concurrency 1 by default.
 - `MAX_CONTENT_LENGTH_MB` controls upload size (default 1024 MB).
 - For GPU in Docker, use an NVIDIA base image / runtime and install the matching CUDA PyTorch wheels.

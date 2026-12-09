@@ -28,7 +28,13 @@ class Config:
     ALLOWED_EXTENSIONS = {"mp4", "mov", "avi", "mkv", "m4v", "webm"}
 
     # Model
-    YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", str(BASE_DIR / "weights" / "yolov8m.pt"))
+    YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", str(BASE_DIR / "weights" / "yolo11m.pt"))
     TRACKER_CONFIG = os.getenv("TRACKER_CONFIG", str(BASE_DIR / "trackers" / "bytetrack_person.yaml"))
     CONFIDENCE = float(os.getenv("CONFIDENCE", "0.25"))
     IOU = float(os.getenv("IOU", "0.45"))
+    # Inference resolution. 640 is the default; raise to 1280 for aerial/FPV footage
+    # where people are tiny (slower, ~3-4x compute, but much better recall).
+    IMG_SIZE = int(os.getenv("IMG_SIZE", "640"))
+    # Class ids treated as "person". COCO models: 0. VisDrone fine-tunes use two
+    # classes (pedestrian=0, people=1) -> set PERSON_CLASSES=0,1 for those weights.
+    PERSON_CLASSES = [int(c) for c in os.getenv("PERSON_CLASSES", "0").split(",") if c.strip()]
