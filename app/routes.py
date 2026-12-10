@@ -7,6 +7,7 @@ from pathlib import Path
 from flask import (
     Blueprint,
     Response,
+    abort,
     current_app,
     flash,
     jsonify,
@@ -14,12 +15,21 @@ from flask import (
     render_template,
     request,
     send_from_directory,
+    session,
     url_for,
 )
+from flask_babel import gettext as _
 from flask_login import current_user, login_required, login_user, logout_user
 from werkzeug.utils import secure_filename
 
 from . import db
+from .i18n import (
+    COOKIE_MAX_AGE_S,
+    COOKIE_NAME,
+    SESSION_KEY,
+    normalize_locale,
+    safe_next_url,
+)
 from .models import AnalysisJob, User
 
 main_bp = Blueprint("main", __name__)
@@ -34,17 +44,17 @@ def _parse_roi(raw: str):
     try:
         data = json.loads(raw)
     except Exception as exc:
-        raise ValueError("ROI data is not valid JSON.") from exc
+        raise ValueError(_("ROI data is not valid JSON.")) from exc
     if not isinstance(data, list) or len(data) != 4:
-        raise ValueError("ROI must contain exactly 4 points.")
+        raise ValueError(_("ROI must contain exactly 4 points."))
     points = []
     for p in data:
         if not isinstance(p, dict) or "x" not in p or "y" not in p:
-            raise ValueError("Each ROI point must have x and y.")
+            raise ValueError(_("Each ROI point must have x and y."))
         x = float(p["x"])
         y = float(p["y"])
         if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0):
-            raise ValueError("ROI coordinates must be between 0 and 1.")
+            raise ValueError(_("ROI coordinates must be between 0 and 1."))
         points.append({"x": x, "y": y})
     # reject degenerate/zero-area quads
     area = 0.0
@@ -52,7 +62,7 @@ def _parse_roi(raw: str):
         j = (i + 1) % 4
         area += points[i]["x"] * points[j]["y"] - points[j]["x"] * points[i]["y"]
     if abs(area) < 1e-5:
-        raise ValueError("ROI area is too small or points are collinear.")
+        raise ValueError(_("ROI area is too small or points are collinear."))
     return points
 
 
@@ -71,20 +81,20 @@ def register():
         confirm = request.form.get("confirm") or ""
 
         if len(username) < 3:
-            flash("Username must be at least 3 characters.", "error")
+            flash(_("Username must be at least 3 characters."), "error")
         elif len(password) < 6:
-            flash("Password must be at least 6 characters.", "error")
+            flash(_("Password must be at least 6 characters."), "error")
         elif password != confirm:
-            flash("Passwords do not match.", "error")
+            flash(_("Passwords do not match."), "error")
         elif User.query.filter_by(username=username).first():
-            flash("That username is already taken.", "error")
+            flash(_("That username is already taken."), "error")
         else:
             user = User(username=username)
             user.set_password(password)
             db.session.add(user)
             db.session.commit()
             login_user(user)
-            flash("Account created. Welcome.", "success")
+            flash(_("Account created. Welcome."), "success")
             return redirect(url_for("main.dashboard"))
     return render_template("register.html")
 
@@ -99,17 +109,30 @@ def login():
         user = User.query.filter_by(username=username).first()
         if user and user.check_password(password):
             login_user(user)
-            next_url = request.args.get("next")
-            return redirect(next_url or url_for("main.dashboard"))
-        flash("Invalid username or password.", "error")
+            next_url = safe_next_url(request.args.get("next"), url_for("main.dashboard"))
+            return redirect(next_url)
+        flash(_("Invalid username or password."), "error")
     return render_template("login.html")
+
+
+@main_bp.route("/set-language", methods=["POST"])
+def set_language():
+    """Persist the UI language chosen in the navbar dropdown (session + cookie)."""
+    lang = normalize_locale(request.form.get("lang"))
+    if lang is None:
+        abort(400)
+    session[SESSION_KEY] = lang
+    fallback = url_for("main.dashboard") if current_user.is_authenticated else url_for("main.index")
+    resp = redirect(safe_next_url(request.form.get("next"), fallback))
+    resp.set_cookie(COOKIE_NAME, lang, max_age=COOKIE_MAX_AGE_S, samesite="Lax", httponly=False)
+    return resp
 
 
 @main_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():
     logout_user()
-    flash("Signed out.", "success")
+    flash(_("Signed out."), "success")
     return redirect(url_for("main.index"))
 
 
@@ -178,10 +201,10 @@ def upload():
     roi_raw = request.form.get("roi") or ""
 
     if not file or not file.filename:
-        flash("Please choose a video file.", "error")
+        flash(_("Please choose a video file."), "error")
         return redirect(url_for("main.dashboard"))
     if not _allowed_file(file.filename):
-        flash("Unsupported file type. Please upload a common video format (mp4/mov/avi/mkv/webm).", "error")
+        flash(_("Unsupported file type. Please upload a common video format (mp4/mov/avi/mkv/webm)."), "error")
         return redirect(url_for("main.dashboard"))
     try:
         roi_points = _parse_roi(roi_raw)
@@ -211,7 +234,7 @@ def upload():
 
     process_video_job.delay(job.id)
 
-    flash("Video uploaded. Analysis has started.", "success")
+    flash(_("Video uploaded. Analysis has started."), "success")
     return redirect(url_for("main.job_detail", job_id=job.id))
 
 
@@ -281,10 +304,11 @@ def job_upload_video(job_id: int):
 def privacy():
     return render_template(
         "legal.html",
-        page_title="Privacy policy",
-        page_eyebrow="Privacy",
-        page_heading="Your footage stays yours.",
-        page_intro=(
+        kind="privacy",
+        page_title=_("Privacy policy"),
+        page_eyebrow=_("Privacy"),
+        page_heading=_("Your footage stays yours."),
+        page_intro=_(
             "Crowd Counter is designed for sensitive field footage. This page explains "
             "what the application stores, where it is processed, and how to remove it."
         ),
@@ -295,10 +319,11 @@ def privacy():
 def terms():
     return render_template(
         "legal.html",
-        page_title="Terms of use",
-        page_eyebrow="Terms",
-        page_heading="Careful tooling, clear expectations.",
-        page_intro=(
+        kind="terms",
+        page_title=_("Terms of use"),
+        page_eyebrow=_("Terms"),
+        page_heading=_("Careful tooling, clear expectations."),
+        page_intro=_(
             "Crowd Counter is an assistive analysis tool. These terms describe acceptable "
             "use, ownership of uploaded footage, and the limits of automated counts."
         ),

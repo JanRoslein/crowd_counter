@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="{{ current_locale }}" dir="ltr" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>{% block title %}Crowd Counter — public-safety people counting{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}Open-source, self-hosted people counting for police officers and public-safety teams. Draw a zone, review temporary person tracks, and verify output against original footage.{% endblock %}">
-  <meta name="keywords" content="crowd counting, public safety, police, people counting, FPV drone, video review, YOLO, ByteTrack, open source">
+  <title>{% block title %}{{ _('Crowd Counter — public-safety people counting') }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ _('Open-source, self-hosted people counting for police officers and public-safety teams. Draw a zone, review temporary person tracks, and verify output against original footage.') }}{% endblock %}">
+  <meta name="keywords" content="{{ _('crowd counting, public safety, police, people counting, FPV drone, video review, YOLO, ByteTrack, open source') }}">
   <meta name="author" content="Crowd Counter">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#f7f4ef">
@@ -110,12 +110,12 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body class="cc-body">
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">{{ _('Skip to content') }}</a>
   <div class="noise-layer" aria-hidden="true"></div>
 
   <header class="site-nav" id="site-nav">
     <div class="nav-inner">
-      <a class="brand" href="{{ url_for('main.index') }}" aria-label="Crowd Counter home">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="{{ _('Crowd Counter home') }}">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 24 12 9l5 8 3-4 6 11H6Z"/>
@@ -125,22 +125,32 @@
         <span class="brand-word">Crowd<span>Counter</span></span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary navigation">
+      <nav class="nav-links" aria-label="{{ _('Primary navigation') }}">
         {% if current_user.is_authenticated %}
-          <a class="nav-link" href="{{ url_for('main.dashboard') }}">Workspace</a>
-          <a class="nav-link" href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
-          <a class="nav-link" href="{{ url_for('main.dashboard') }}#recent">Recent</a>
+          <a class="nav-link" href="{{ url_for('main.dashboard') }}">{{ _('Workspace') }}</a>
+          <a class="nav-link" href="{{ url_for('main.dashboard') }}#upload">{{ _('New analysis') }}</a>
+          <a class="nav-link" href="{{ url_for('main.dashboard') }}#recent">{{ _('Recent') }}</a>
         {% else %}
-          <a class="nav-link" href="{{ url_for('main.index') }}#features">What it does</a>
-          <a class="nav-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
-          <a class="nav-link" href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
+          <a class="nav-link" href="{{ url_for('main.index') }}#features">{{ _('What it does') }}</a>
+          <a class="nav-link" href="{{ url_for('main.index') }}#how-it-works">{{ _('How it works') }}</a>
+          <a class="nav-link" href="{{ url_for('main.index') }}#responsible-use">{{ _('Responsible use') }}</a>
         {% endif %}
-        <a class="nav-link" href="{{ url_for('main.docs') }}">Docs</a>
-        <a class="nav-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Source</a>
+        <a class="nav-link" href="{{ url_for('main.docs') }}">{{ _('Docs') }}</a>
+        <a class="nav-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">{{ _('Source') }}</a>
       </nav>
 
       <div class="nav-actions">
-        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <form method="post" action="{{ url_for('main.set_language') }}" class="lang-form">
+          <input type="hidden" name="next" value="{{ request.path }}{{ ('?' + request.query_string.decode()) if request.query_string else '' }}">
+          <label class="sr-only" for="lang-select-nav">{{ _('Language') }}</label>
+          <select id="lang-select-nav" class="lang-select" name="lang" onchange="this.form.submit()">
+            {% for code, native in supported_languages %}
+              <option value="{{ code }}" lang="{{ code }}"{% if code == current_locale %} selected{% endif %}>{{ native }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit" class="btn btn-ghost btn-sm">{{ _('Apply') }}</button></noscript>
+        </form>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="{{ _('Switch to dark mode') }}" aria-pressed="false">
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
@@ -151,26 +161,26 @@
         </button>
 
         {% if current_user.is_authenticated %}
-          <span class="user-chip" title="Signed in as {{ current_user.username }}">
+          <span class="user-chip" title="{{ _('Signed in as %(name)s', name=current_user.username) }}">
             <span class="avatar avatar-sm" aria-hidden="true">{{ current_user.username[0]|upper }}</span>
             <span class="user-chip-name">{{ current_user.username }}</span>
           </span>
           <a class="btn btn-primary btn-sm nav-cta" href="{{ url_for('main.dashboard') }}">
-            Open workspace
+            {{ _('Open workspace') }}
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
           <form method="post" action="{{ url_for('main.logout') }}" class="inline-form nav-signout">
-            <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+            <button type="submit" class="btn btn-ghost btn-sm">{{ _('Sign out') }}</button>
           </form>
         {% else %}
-          <a class="btn btn-ghost btn-sm nav-signin" href="{{ url_for('main.login') }}">Sign in</a>
+          <a class="btn btn-ghost btn-sm nav-signin" href="{{ url_for('main.login') }}">{{ _('Sign in') }}</a>
           <a class="btn btn-primary btn-sm nav-cta" href="{{ url_for('main.register') }}">
-            Create account
+            {{ _('Create account') }}
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
         {% endif %}
 
-        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-label="{{ _('Open menu') }}" aria-expanded="false" aria-controls="mobile-menu">
           <svg class="menu-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           <svg class="menu-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
@@ -178,28 +188,38 @@
     </div>
 
     <div class="mobile-menu" id="mobile-menu" hidden>
-      <nav class="mobile-links" aria-label="Mobile navigation">
+      <nav class="mobile-links" aria-label="{{ _('Mobile navigation') }}">
         {% if current_user.is_authenticated %}
-          <a class="mobile-link" href="{{ url_for('main.dashboard') }}">Workspace</a>
-          <a class="mobile-link" href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
-          <a class="mobile-link" href="{{ url_for('main.dashboard') }}#recent">Recent analyses</a>
+          <a class="mobile-link" href="{{ url_for('main.dashboard') }}">{{ _('Workspace') }}</a>
+          <a class="mobile-link" href="{{ url_for('main.dashboard') }}#upload">{{ _('New analysis') }}</a>
+          <a class="mobile-link" href="{{ url_for('main.dashboard') }}#recent">{{ _('Recent analyses') }}</a>
         {% else %}
-          <a class="mobile-link" href="{{ url_for('main.index') }}#features">What it does</a>
-          <a class="mobile-link" href="{{ url_for('main.index') }}#how-it-works">How it works</a>
-          <a class="mobile-link" href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
+          <a class="mobile-link" href="{{ url_for('main.index') }}#features">{{ _('What it does') }}</a>
+          <a class="mobile-link" href="{{ url_for('main.index') }}#how-it-works">{{ _('How it works') }}</a>
+          <a class="mobile-link" href="{{ url_for('main.index') }}#responsible-use">{{ _('Responsible use') }}</a>
         {% endif %}
-        <a class="mobile-link" href="{{ url_for('main.docs') }}">Documentation</a>
-        <a class="mobile-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Open source</a>
+        <a class="mobile-link" href="{{ url_for('main.docs') }}">{{ _('Documentation') }}</a>
+        <a class="mobile-link" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">{{ _('Open source') }}</a>
       </nav>
       <div class="mobile-actions">
+        <form method="post" action="{{ url_for('main.set_language') }}" class="lang-form lang-form-mobile">
+          <input type="hidden" name="next" value="{{ request.path }}{{ ('?' + request.query_string.decode()) if request.query_string else '' }}">
+          <label class="sr-only" for="lang-select-mobile">{{ _('Language') }}</label>
+          <select id="lang-select-mobile" class="lang-select lang-select-block" name="lang" onchange="this.form.submit()">
+            {% for code, native in supported_languages %}
+              <option value="{{ code }}" lang="{{ code }}"{% if code == current_locale %} selected{% endif %}>{{ native }}</option>
+            {% endfor %}
+          </select>
+          <noscript><button type="submit" class="btn btn-ghost btn-block">{{ _('Apply') }}</button></noscript>
+        </form>
         {% if current_user.is_authenticated %}
-          <a class="btn btn-primary btn-block" href="{{ url_for('main.dashboard') }}">Open workspace</a>
+          <a class="btn btn-primary btn-block" href="{{ url_for('main.dashboard') }}">{{ _('Open workspace') }}</a>
           <form method="post" action="{{ url_for('main.logout') }}" class="inline-form">
-            <button type="submit" class="btn btn-ghost btn-block">Sign out</button>
+            <button type="submit" class="btn btn-ghost btn-block">{{ _('Sign out') }}</button>
           </form>
         {% else %}
-          <a class="btn btn-primary btn-block" href="{{ url_for('main.register') }}">Create account</a>
-          <a class="btn btn-ghost btn-block" href="{{ url_for('main.login') }}">Sign in</a>
+          <a class="btn btn-primary btn-block" href="{{ url_for('main.register') }}">{{ _('Create account') }}</a>
+          <a class="btn btn-ghost btn-block" href="{{ url_for('main.login') }}">{{ _('Sign in') }}</a>
         {% endif %}
       </div>
     </div>
@@ -227,7 +247,7 @@
   <footer class="site-footer" id="contact">
     <div class="footer-inner">
       <div class="footer-brand">
-        <a class="brand brand--footer" href="{{ url_for('main.index') }}" aria-label="Crowd Counter home">
+        <a class="brand brand--footer" href="{{ url_for('main.index') }}" aria-label="{{ _('Crowd Counter home') }}">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 24 12 9l5 8 3-4 6 11H6Z"/>
@@ -236,65 +256,95 @@
           </span>
           <span class="brand-word">Crowd<span>Counter</span></span>
         </a>
-        <p class="footer-blurb">Open-source, self-hosted crowd counting for police officers and public-safety teams. Footage stays on your infrastructure; counts are assistive and require human verification.</p>
-        <p class="footer-note">Deploy on infrastructure you control. Follow lawful-use, privacy, retention, evidence, and departmental requirements.</p>
+        <p class="footer-blurb">{{ _('Open-source, self-hosted crowd counting for police officers and public-safety teams. Footage stays on your infrastructure; counts are assistive and require human verification.') }}</p>
+        <p class="footer-note">{{ _('Deploy on infrastructure you control. Follow lawful-use, privacy, retention, evidence, and departmental requirements.') }}</p>
       </div>
 
       <div class="footer-cols">
         <div class="footer-col">
-          <h3>Operate</h3>
-          <a href="{{ url_for('main.dashboard') }}">Workspace</a>
-          <a href="{{ url_for('main.dashboard') }}#upload">New analysis</a>
-          <a href="{{ url_for('main.dashboard') }}#recent">Recent analyses</a>
+          <h3>{{ _('Operate') }}</h3>
+          <a href="{{ url_for('main.dashboard') }}">{{ _('Workspace') }}</a>
+          <a href="{{ url_for('main.dashboard') }}#upload">{{ _('New analysis') }}</a>
+          <a href="{{ url_for('main.dashboard') }}#recent">{{ _('Recent analyses') }}</a>
           {% if not current_user.is_authenticated %}
-            <a href="{{ url_for('main.login') }}">Sign in</a>
-            <a href="{{ url_for('main.register') }}">Create account</a>
+            <a href="{{ url_for('main.login') }}">{{ _('Sign in') }}</a>
+            <a href="{{ url_for('main.register') }}">{{ _('Create account') }}</a>
           {% endif %}
         </div>
         <div class="footer-col">
-          <h3>Documentation</h3>
-          <a href="{{ url_for('main.docs') }}">Overview</a>
-          <a href="{{ url_for('main.docs') }}#tracking">How tracking works</a>
-          <a href="{{ url_for('main.docs') }}#counting">How counting works</a>
-          <a href="{{ url_for('main.docs') }}#review">Review output</a>
-          <a href="{{ url_for('main.docs') }}#deployment">Self-hosting</a>
+          <h3>{{ _('Documentation') }}</h3>
+          <a href="{{ url_for('main.docs') }}">{{ _('Overview') }}</a>
+          <a href="{{ url_for('main.docs') }}#tracking">{{ _('How tracking works') }}</a>
+          <a href="{{ url_for('main.docs') }}#counting">{{ _('How counting works') }}</a>
+          <a href="{{ url_for('main.docs') }}#review">{{ _('Review output') }}</a>
+          <a href="{{ url_for('main.docs') }}#deployment">{{ _('Self-hosting') }}</a>
         </div>
         <div class="footer-col">
-          <h3>Public safety</h3>
-          <a href="{{ url_for('main.index') }}#responsible-use">Responsible use</a>
-          <a href="{{ url_for('main.docs') }}#responsible-use">Verification checklist</a>
-          <a href="{{ url_for('main.index') }}#faq">FAQ</a>
-          <a href="{{ url_for('main.privacy') }}#data">Data handling</a>
-          <a href="{{ url_for('main.terms') }}">Acceptable use</a>
+          <h3>{{ _('Public safety') }}</h3>
+          <a href="{{ url_for('main.index') }}#responsible-use">{{ _('Responsible use') }}</a>
+          <a href="{{ url_for('main.docs') }}#responsible-use">{{ _('Verification checklist') }}</a>
+          <a href="{{ url_for('main.index') }}#faq">{{ _('FAQ') }}</a>
+          <a href="{{ url_for('main.privacy') }}#data">{{ _('Data handling') }}</a>
+          <a href="{{ url_for('main.terms') }}">{{ _('Acceptable use') }}</a>
         </div>
         <div class="footer-col">
-          <h3>Open source</h3>
-          <a href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">Source code</a>
-          <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">Report an issue</a>
-          <a href="{{ url_for('main.sitemap_xml') }}">Sitemap</a>
-          <a href="{{ url_for('main.robots_txt') }}">Robots</a>
-          <a href="{{ url_for('main.privacy') }}">Privacy</a>
-          <a href="{{ url_for('main.terms') }}">Terms</a>
+          <h3>{{ _('Open source') }}</h3>
+          <a href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer">{{ _('Source code') }}</a>
+          <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">{{ _('Report an issue') }}</a>
+          <a href="{{ url_for('main.sitemap_xml') }}">{{ _('Sitemap') }}</a>
+          <a href="{{ url_for('main.robots_txt') }}">{{ _('Robots') }}</a>
+          <a href="{{ url_for('main.privacy') }}">{{ _('Privacy') }}</a>
+          <a href="{{ url_for('main.terms') }}">{{ _('Terms') }}</a>
         </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2026 Crowd Counter contributors. Open source; check the repository for licensing details.</p>
-      <nav class="footer-legal" aria-label="Footer legal links">
-        <a href="{{ url_for('main.docs') }}">Docs</a>
-        <a href="{{ url_for('main.privacy') }}">Privacy</a>
-        <a href="{{ url_for('main.terms') }}">Terms</a>
-        <a href="{{ url_for('main.privacy') }}#data">Data handling</a>
+      <p>&copy; 2026 {{ _('Crowd Counter contributors. Open source; check the repository for licensing details.') }}</p>
+      <nav class="footer-legal" aria-label="{{ _('Footer legal links') }}">
+        <a href="{{ url_for('main.docs') }}">{{ _('Docs') }}</a>
+        <a href="{{ url_for('main.privacy') }}">{{ _('Privacy') }}</a>
+        <a href="{{ url_for('main.terms') }}">{{ _('Terms') }}</a>
+        <a href="{{ url_for('main.privacy') }}#data">{{ _('Data handling') }}</a>
       </nav>
       <div class="footer-social">
-        <a class="icon-btn" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer" aria-label="Crowd Counter source code on GitHub">
+        <a class="icon-btn" href="https://github.com/JanRoslein/crowd_counter" target="_blank" rel="noopener noreferrer" aria-label="{{ _('Crowd Counter source code on GitHub') }}">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.12 2.51.35 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
         </a>
       </div>
     </div>
   </footer>
 
+  <script>
+    window.APP_LOCALE = {{ current_locale | tojson }};
+    window.I18N = {
+      areaNotSet: {{ _('Area not set yet. Place 4 points to continue.') | tojson }},
+      areaProgress: {{ _('Area: {n} / 4 points placed. Click to add more.') | tojson }},
+      areaSet: {{ _('Counting area set (4 points). You can drag points to adjust.') | tojson }},
+      needFourPoints: {{ _('Please place exactly 4 points to define the counting area before starting.') | tojson }},
+      badgeQueued: {{ _('Queued') | tojson }},
+      badgePending: {{ _('Pending') | tojson }},
+      badgeProcessing: {{ _('Processing') | tojson }},
+      badgeNormalizing: {{ _('Normalizing') | tojson }},
+      badgeAnalyzing: {{ _('Analyzing') | tojson }},
+      badgeCompleted: {{ _('Completed') | tojson }},
+      badgeSuccess: {{ _('Success') | tojson }},
+      badgeFailed: {{ _('Failed') | tojson }},
+      badgeError: {{ _('Error') | tojson }},
+      badgeUnknown: {{ _('Unknown') | tojson }},
+      statusQueued: {{ _('Queued — waiting for worker...') | tojson }},
+      statusNormalizing: {{ _('Converting video format...') | tojson }},
+      statusProcessing: {{ _('Starting analysis...') | tojson }},
+      statusAnalyzing: {{ _('Detecting and tracking people...') | tojson }},
+      statusCompleted: {{ _('Completed') | tojson }},
+      statusFailed: {{ _('Failed') | tojson }},
+      statusPrefix: {{ _('Status:') | tojson }},
+      themeLight: {{ _('Switch to light mode') | tojson }},
+      themeDark: {{ _('Switch to dark mode') | tojson }},
+      openMenu: {{ _('Open menu') | tojson }},
+      closeMenu: {{ _('Close menu') | tojson }}
+    };
+  </script>
   <script src="{{ url_for('static', filename='js/site.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

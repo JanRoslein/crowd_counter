@@ -1,4 +1,7 @@
 (function () {
+  const I18N = window.I18N || {};
+  function t(key) { return I18N[key] || key; }
+
   const cfg = window.JOB_CONFIG || {};
   const video = document.getElementById('video-preview');
   const canvas = document.getElementById('roi-canvas');
@@ -53,20 +56,36 @@
   }
 
   function setBadge(status) {
-    statusBadge.textContent = status;
+    statusBadge.textContent = labelForBadge(status);   // translated short label; CSS class keeps raw token
     statusBadge.className = 'badge badge-' + status;
+  }
+
+  function labelForBadge(status) {
+    const map = {
+      queued: 'badgeQueued',
+      pending: 'badgePending',
+      processing: 'badgeProcessing',
+      normalizing: 'badgeNormalizing',
+      analyzing: 'badgeAnalyzing',
+      completed: 'badgeCompleted',
+      success: 'badgeSuccess',
+      failed: 'badgeFailed',
+      error: 'badgeError'
+    };
+    return t(map[status] || 'badgeUnknown');
   }
 
   function labelForStatus(status) {
     const map = {
-      queued: 'Queued — waiting for worker...',
-      normalizing: 'Converting video format...',
-      processing: 'Starting analysis...',
-      analyzing: 'Detecting and tracking people...',
-      completed: 'Completed',
-      failed: 'Failed'
+      queued: 'statusQueued',
+      normalizing: 'statusNormalizing',
+      processing: 'statusProcessing',
+      analyzing: 'statusAnalyzing',
+      completed: 'statusCompleted',
+      failed: 'statusFailed'
     };
-    return map[status] || ('Status: ' + status);
+    if (map[status]) return t(map[status]);
+    return t('statusPrefix') + ' ' + status;
   }
 
   function applyData(d) {

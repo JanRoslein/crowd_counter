@@ -1,4 +1,7 @@
 (function () {
+  const I18N = window.I18N || {};
+  function t(key) { return I18N[key] || key; }
+
   const videoInput = document.getElementById('video-input');
   const video = document.getElementById('video-preview');
   const canvas = document.getElementById('roi-canvas');
@@ -17,7 +20,13 @@
   const R = 8;
 
   function setStatus(msg, ok) {
-    status.innerHTML = '<span class="status-dot ' + (ok ? 'status-ok' : 'status-warn') + '"></span>' + msg;
+    // msg is a translated string; insert as text (never innerHTML) to stay safe.
+    status.innerHTML = '';
+    const dot = document.createElement('span');
+    dot.className = 'status-dot ' + (ok ? 'status-ok' : 'status-warn');
+    dot.setAttribute('aria-hidden', 'true');
+    status.appendChild(dot);
+    status.appendChild(document.createTextNode(msg));
   }
 
   function syncCanvas() {
@@ -74,9 +83,9 @@
 
     roiInput.value = JSON.stringify(points.map(p => ({ x: +p.x.toFixed(5), y: +p.y.toFixed(5) })));
     if (points.length === 4) {
-      setStatus('Counting area set (4 points). You can drag points to adjust.', true);
+      setStatus(t('areaSet'), true);
     } else {
-      setStatus('Area: ' + points.length + ' / 4 points placed. Click to add more.', false);
+      setStatus(t('areaProgress').replace('{n}', String(points.length)), false);
     }
   }
 
@@ -141,7 +150,7 @@
     draw();
   }
 
-  clearBtn.addEventListener('click', function () { points = []; roiInput.value = ''; draw(); setStatus('Area not set yet. Place 4 points to continue.', false); });
+  clearBtn.addEventListener('click', function () { points = []; roiInput.value = ''; draw(); setStatus(t('areaNotSet'), false); });
   rectBtn.addEventListener('click', setRect);
 
   videoInput.addEventListener('change', function () {
@@ -163,12 +172,12 @@
   form.addEventListener('submit', function (e) {
     if (points.length !== 4) {
       e.preventDefault();
-      setStatus('Please place exactly 4 points to define the counting area before starting.', false);
+      setStatus(t('needFourPoints'), false);
       wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   });
 
   // initialize
   roiInput.value = '';
-  setStatus('Area not set yet. Place 4 points to continue.', false);
+  setStatus(t('areaNotSet'), false);
 })();

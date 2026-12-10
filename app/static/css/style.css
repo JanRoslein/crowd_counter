@@ -1617,6 +1617,7 @@ input:focus, select:focus, textarea:focus, .input:focus {
   .nav-links { display: none; }
   .nav-toggle { display: inline-grid; }
   .nav-signin, .nav-cta, .nav-signout, .user-chip { display: none; }
+  .nav-actions > .lang-form { display: none; }   /* mobile menu has full-width switcher */
   .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-card:last-child { grid-column: span 2; }
   .testimonial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1701,3 +1702,33 @@ input:focus, select:focus, textarea:focus, .input:focus {
   .btn:hover, .feature-card:hover, .testimonial-card:hover, .pricing-card:hover, .icon-btn:hover,
   .footer-col a:hover { transform: none !important; }
 }
+
+/* ---------------------------------------------------------------------------
+   Language switcher (navbar + mobile). Compact, keyboard-friendly, no-JS safe.
+   --------------------------------------------------------------------------- */
+.lang-form { display: flex; align-items: center; }
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: 11rem;
+  padding: 0.4rem 1.6rem 0.4rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23777' stroke-width='1.5'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.55rem center;
+  background-size: 0.7rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lang-select:focus-visible { outline: 2px solid var(--color-forest, #3a5a40); outline-offset: 2px; }
+.lang-select option { color: #111; background: #fff; }
+[data-theme="dark"] .lang-select option { color: #f2efe9; background: #1e241f; }
+.lang-select-block { width: 100%; max-width: none; margin-bottom: 12px; }

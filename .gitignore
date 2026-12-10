@@ -17,3 +17,4 @@ weights/*
 .DS_Store
 *.sqlite3
 instance/
+*.mo

@@ -9,51 +9,54 @@
     <h1>{{ page_heading }}</h1>
     <p>{{ page_intro }}</p>
 
-    {% if page_title == 'Privacy policy' %}
-      <h2 id="data">What we store</h2>
-      <p>Crowd Counter runs on infrastructure you control. When you upload a video, the application stores the file in the configured upload directory and records the job metadata in your database: the original filename, the counting zone, status, progress, and the resulting counts.</p>
+    {% if kind == 'privacy' %}
+      <h2 id="data">{{ _('What we store') }}</h2>
+      <p>{{ _("Crowd Counter runs on infrastructure you control. When you upload a video, the application stores the file in the configured upload directory and records the job metadata in your database: the original filename, the counting zone, status, progress, and the resulting counts.") }}</p>
       <ul>
-        <li>Uploaded footage remains in your upload and result directories.</li>
-        <li>Account data is limited to the username and a hashed password.</li>
-        <li>Job records link footage to the account that uploaded it.</li>
-        <li>No footage is sent to an external inference service.</li>
+        <li>{{ _('Uploaded footage remains in your upload and result directories.') }}</li>
+        <li>{{ _('Account data is limited to the username and a hashed password.') }}</li>
+        <li>{{ _('Job records link footage to the account that uploaded it.') }}</li>
+        <li>{{ _('No footage is sent to an external inference service.') }}</li>
       </ul>
 
-      <h2>How footage is processed</h2>
-      <p>A Celery worker normalizes the video to a browser-safe H.264 file, runs a bundled person detector with ByteTrack tracking, and writes the annotated result video and JSON report back to your result directory. Processing happens in the same environment you deploy.</p>
+      <h2>{{ _('How footage is processed') }}</h2>
+      <p>{{ _('A Celery worker normalizes the video to a browser-safe H.264 file, runs a bundled person detector with ByteTrack tracking, and writes the annotated result video and JSON report back to your result directory. Processing happens in the same environment you deploy.') }}</p>
 
-      <h2>Retention and removal</h2>
-      <p>Retention is controlled by the operator of this deployment. Removing a job should remove its stored files from the upload and result directories together with the database record. Contact the operator of this instance to request removal.</p>
+      <h2>{{ _('Retention and removal') }}</h2>
+      <p>{{ _('Retention is controlled by the operator of this deployment. Removing a job should remove its stored files from the upload and result directories together with the database record. Contact the operator of this instance to request removal.') }}</p>
 
-      <h2>Contact</h2>
-      <p>Questions about this policy should be directed to the operator of this deployment or your department's records and privacy contacts. Source issues can be reported in the <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.</p>
+      <h2>{{ _('Contact') }}</h2>
+      <p>{% trans repo="https://github.com/JanRoslein/crowd_counter/issues" %}Questions about this policy should be directed to the operator of this deployment or your department's records and privacy contacts. Source issues can be reported in the <a href="{{ repo }}" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.{% endtrans %}</p>
     {% else %}
-      <h2>Assistive, not authoritative</h2>
-      <p>Crowd Counter produces automated estimates. Detection and tracking can miss people, merge tracks, or miscount in dense, occluded, or low-quality footage. Counts are assistive and must be verified manually where the number is safety-critical or legally significant.</p>
+      <h2>{{ _('Assistive, not authoritative') }}</h2>
+      <p>{{ _('Crowd Counter produces automated estimates. Detection and tracking can miss people, merge tracks, or miscount in dense, occluded, or low-quality footage. Counts are assistive and must be verified manually where the number is safety-critical or legally significant.') }}</p>
 
-      <h2>Acceptable use</h2>
+      <h2>{{ _('Acceptable use') }}</h2>
       <ul>
-        <li>Only upload footage you are authorized to access and process.</li>
-        <li>Follow applicable law, departmental policy, privacy and data-protection rules, retention, evidence, disclosure, and safety requirements.</li>
-        <li>Use counts only as assistive review aids with human verification; do not use the tool to infer identity, intent, guilt, or lawful compliance.</li>
-        <li>Do not use the tool for unlawful surveillance or profiling.</li>
-        <li>Keep the deployment and its data under appropriate access control.</li>
+        <li>{{ _('Only upload footage you are authorized to access and process.') }}</li>
+        <li>{{ _('Follow applicable law, departmental policy, privacy and data-protection rules, retention, evidence, disclosure, and safety requirements.') }}</li>
+        <li>{{ _('Use counts only as assistive review aids with human verification; do not use the tool to infer identity, intent, guilt, or lawful compliance.') }}</li>
+        <li>{{ _('Do not use the tool for unlawful surveillance or profiling.') }}</li>
+        <li>{{ _('Keep the deployment and its data under appropriate access control.') }}</li>
       </ul>
 
-      <h2>Your footage</h2>
-      <p>You retain ownership of the footage you upload. This application claims no licence over it beyond processing the job you requested. The operator of this deployment is responsible for storage, retention, and access.</p>
+      <h2>{{ _('Your footage') }}</h2>
+      <p>{{ _('You retain ownership of the footage you upload. This application claims no licence over it beyond processing the job you requested. The operator of this deployment is responsible for storage, retention, and access.') }}</p>
 
-      <h2>No warranty</h2>
-      <p>The software is provided as-is, without warranties of accuracy or fitness for a particular purpose. To the extent permitted by law, the authors are not liable for decisions made on the basis of automated counts.</p>
+      <h2>{{ _('No warranty') }}</h2>
+      <p>{{ _('The software is provided as-is, without warranties of accuracy or fitness for a particular purpose. To the extent permitted by law, the authors are not liable for decisions made on the basis of automated counts.') }}</p>
 
-      <h2>Changes</h2>
-      <p>These terms may be updated as the application evolves. Continued use after an update constitutes acceptance of the revised terms.</p>
+      <h2>{{ _('Changes') }}</h2>
+      <p>{{ _('These terms may be updated as the application evolves. Continued use after an update constitutes acceptance of the revised terms.') }}</p>
 
-      <h2>Contact</h2>
-      <p>Questions about these terms should be directed to the operator of this deployment. Source issues can be reported in the <a href="https://github.com/JanRoslein/crowd_counter/issues" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.</p>
+      <h2>{{ _('Contact') }}</h2>
+      <p>{% trans repo="https://github.com/JanRoslein/crowd_counter/issues" %}Questions about these terms should be directed to the operator of this deployment. Source issues can be reported in the <a href="{{ repo }}" target="_blank" rel="noopener noreferrer">project repository</a>; do not include sensitive footage or personal data in public issues.{% endtrans %}</p>
     {% endif %}
 
-    <p style="margin-top: 32px;"><a href="{{ url_for('main.index') }}">← Back to the homepage</a></p>
+    {% if current_locale != 'en' %}
+      <p class="muted small" style="margin-top: 24px;">{{ _('This translation is machine-assisted and has not been checked by a native speaker; the English version of this page controls in case of discrepancy.') }}</p>
+    {% endif %}
+    <p style="margin-top: 32px;"><a href="{{ url_for('main.index') }}">{{ _('← Back to the homepage') }}</a></p>
   </article>
 </div>
 {% endblock %}

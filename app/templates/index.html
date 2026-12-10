@@ -1,38 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Workspace — Crowd Counter{% endblock %}
-{% block meta_description %}Upload footage, draw a counting zone, and review people counts in the Crowd Counter workspace.{% endblock %}
+{% block title %}{{ _('Workspace') }} — Crowd Counter{% endblock %}
+{% block meta_description %}{{ _('Upload footage, draw a counting zone, and review people counts in the Crowd Counter workspace.') }}{% endblock %}
 
 {% block content %}
 <div class="page-shell">
   <section class="workspace-hero">
     <div>
-      <p class="eyebrow">Analysis workspace</p>
-      <h1>Welcome back, {{ current_user.username }}.</h1>
-      <p>Upload authorized footage, mark the zone that matters, and review a first-pass count. Results include an annotated video and a JSON report; verify disputed numbers against the original.</p>
+      <p class="eyebrow">{{ _('Analysis workspace') }}</p>
+      <h1>{{ _('Welcome back, %(name)s.', name=current_user.username) }}</h1>
+      <p>{{ _('Upload authorized footage, mark the zone that matters, and review a first-pass count. Results include an annotated video and a JSON report; verify disputed numbers against the original.') }}</p>
       <div class="btn-row" style="margin-top: 20px;">
         <a class="btn btn-primary" href="#upload">
-          Start a new analysis
+          {{ _('Start a new analysis') }}
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
-        <a class="btn btn-ghost" href="#recent">View recent analyses</a>
+        <a class="btn btn-ghost" href="#recent">{{ _('View recent analyses') }}</a>
       </div>
     </div>
-    <div class="workspace-stats" aria-label="Workspace summary">
+    <div class="workspace-stats" aria-label="{{ _('Workspace summary') }}">
       <div class="mini-stat">
         <strong>{{ stats.total }}</strong>
-        <span>Total analyses</span>
+        <span>{{ _('Total analyses') }}</span>
       </div>
       <div class="mini-stat">
         <strong>{{ stats.completed }}</strong>
-        <span>Completed</span>
+        <span>{{ _('Completed') }}</span>
       </div>
       <div class="mini-stat">
         <strong>{{ stats.active }}</strong>
-        <span>In progress</span>
+        <span>{{ _('In progress') }}</span>
       </div>
-      <div class="mini-stat" title="Sum of unique counts across all analyses. The same person in several videos is counted more than once.">
-        <strong>{{ '{:,}'.format(stats.people) }}</strong>
-        <span>Person-counts (may overlap)</span>
+      <div class="mini-stat" title="{{ _('Sum of unique counts across all analyses. The same person in several videos is counted more than once.') }}">
+        <strong>{{ format_number(stats.people) }}</strong>
+        <span>{{ _('Person-counts (may overlap)') }}</span>
       </div>
     </div>
   </section>
@@ -40,57 +40,57 @@
   <div class="dashboard-grid">
     <section class="card" id="upload">
       <div class="section-head-row">
-        <h2>New analysis</h2>
-        <span class="badge badge-queued">Step 1 of 2</span>
+        <h2>{{ _('New analysis') }}</h2>
+        <span class="badge badge-queued">{{ _('Step 1 of 2') }}</span>
       </div>
-      <p class="muted small">Accepted formats: {{ allowed_extensions | join(', ') }}. Maximum size: {{ max_mb }} MB. MP4 (H.264) footage with a clear view of people gives the best results. Preserve your original according to policy.</p>
+      <p class="muted small">{% trans formats=allowed_extensions | join(', '), max_mb=max_mb %}Accepted formats: {{ formats }}. Maximum size: {{ max_mb }} MB. MP4 (H.264) footage with a clear view of people gives the best results. Preserve your original according to policy.{% endtrans %}</p>
 
       <form method="post" action="{{ url_for('main.upload') }}" enctype="multipart/form-data" id="upload-form" class="form-stack" style="margin-top: 20px;">
         <label class="field">
-          <span>Video file</span>
+          <span>{{ _('Video file') }}</span>
           <input type="file" name="video" id="video-input" accept="video/*" required>
         </label>
 
         <div class="field">
           <div class="field-row">
-            <span>Counting area (4 points)</span>
+            <span>{{ _('Counting area (4 points)') }}</span>
             <div class="btn-row">
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-rect">Use rectangle</button>
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">Clear points</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-rect">{{ _('Use rectangle') }}</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-clear">{{ _('Clear points') }}</button>
             </div>
           </div>
-          <p class="field-hint">Click the preview to place four points. Drag a point to adjust it. The highlighted area is the counting zone.</p>
+          <p class="field-hint">{{ _('Click the preview to place four points. Drag a point to adjust it. The highlighted area is the counting zone.') }}</p>
           <div class="roi-wrap" id="roi-wrap">
             <video id="video-preview" controls playsinline muted></video>
             <canvas id="roi-canvas"></canvas>
             <div class="roi-placeholder" id="roi-placeholder">
-              <p><strong>Video preview</strong></p>
-              <p class="small">Select a video file to load a preview and draw the counting area.</p>
+              <p><strong>{{ _('Video preview') }}</strong></p>
+              <p class="small">{{ _('Select a video file to load a preview and draw the counting area.') }}</p>
             </div>
           </div>
-          <p class="small" id="roi-status"><span class="status-dot status-warn"></span>Area not set yet. Place 4 points to continue.</p>
+          <p class="small" id="roi-status"><span class="status-dot status-warn"></span>{{ _('Area not set yet. Place 4 points to continue.') }}</p>
         </div>
 
         <input type="hidden" name="roi" id="roi-input">
-        <button type="submit" class="btn btn-primary" id="submit-btn">Start analysis</button>
+        <button type="submit" class="btn btn-primary" id="submit-btn">{{ _('Start analysis') }}</button>
       </form>
     </section>
 
     <aside class="card">
-      <h2>How it works</h2>
+      <h2>{{ _('How it works') }}</h2>
       <ol class="steps" style="margin-top: 16px;">
-        <li><strong>Upload</strong> an authorized video file. The worker converts it to a standard MP4 for processing.</li>
-        <li><strong>Mark the area</strong> where people should be counted by placing four points.</li>
-        <li><strong>Run analysis.</strong> People are detected and tracked; distinct temporary person tracks inside the zone are counted.</li>
-        <li><strong>Review results.</strong> Open the job for unique count, peak concurrency, annotated video, and JSON.</li>
+        <li>{% trans %}<strong>Upload</strong> an authorized video file. The worker converts it to a standard MP4 for processing.{% endtrans %}</li>
+        <li>{% trans %}<strong>Mark the area</strong> where people should be counted by placing four points.{% endtrans %}</li>
+        <li>{% trans %}<strong>Run analysis.</strong> People are detected and tracked; distinct temporary person tracks inside the zone are counted.{% endtrans %}</li>
+        <li>{% trans %}<strong>Review results.</strong> Open the job for unique count, peak concurrency, annotated video, and JSON.{% endtrans %}</li>
       </ol>
 
       <div class="note">
-        <strong>Tips for best results</strong>
+        <strong>{{ _('Tips for best results') }}</strong>
         <ul>
-          <li>Use stable footage where people are clearly visible.</li>
-          <li>Draw the zone over the ground area of interest.</li>
-          <li>Counts are assistive; confirm critical numbers manually.</li>
+          <li>{{ _('Use stable footage where people are clearly visible.') }}</li>
+          <li>{{ _('Draw the zone over the ground area of interest.') }}</li>
+          <li>{{ _('Counts are assistive; confirm critical numbers manually.') }}</li>
         </ul>
       </div>
 
@@ -99,8 +99,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 2.9 7.8 7 10 4.1-2.2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
         <div>
-          <strong>On-prem by default</strong>
-          <p>Footage is processed by your own worker. Nothing is sent to an external inference API.</p>
+          <strong>{{ _('On-prem by default') }}</strong>
+          <p>{{ _('Footage is processed by your own worker. Nothing is sent to an external inference API.') }}</p>
         </div>
       </div>
     </aside>
@@ -108,20 +108,20 @@
 
   <section class="card mt" id="recent">
     <div class="section-head-row">
-      <h2>Recent analyses</h2>
-      <span class="muted small">Your latest uploads</span>
+      <h2>{{ _('Recent analyses') }}</h2>
+      <span class="muted small">{{ ngettext('Your latest upload', 'Your latest uploads', jobs|length) }}</span>
     </div>
     {% if jobs %}
       <div class="table-wrap">
         <table class="table">
           <thead>
             <tr>
-              <th>ID</th>
-              <th>File</th>
-              <th>Status</th>
-              <th>Unique in area</th>
-              <th>Created</th>
-              <th><span class="sr-only">Actions</span></th>
+              <th>{ _('ID') }</th>
+              <th>{ _('File') }</th>
+              <th>{ _('Status') }</th>
+              <th>{ _('Unique in area') }</th>
+              <th>{ _('Created') }</th>
+              <th><span class="sr-only">{{ _('Actions') }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -129,10 +129,10 @@
             <tr>
               <td>#{{ job.id }}</td>
               <td class="file-cell" title="{{ job.original_filename }}">{{ job.original_filename }}</td>
-              <td><span class="badge badge-{{ job.status }}">{{ job.status }}</span></td>
+              <td><span class="badge badge-{{ job.status }}">{{ status_label(job.status) }}</span></td>
               <td>{% if job.unique_count is not none %}<strong>{{ job.unique_count }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
               <td class="muted small">{{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
-              <td><a class="btn btn-ghost btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">Open</a></td>
+              <td><a class="btn btn-ghost btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ _('Open') }}</a></td>
             </tr>
             {% endfor %}
           </tbody>
@@ -140,18 +140,18 @@
       </div>
     {% else %}
       <div class="note" style="margin-top: 0;">
-        <strong>No analyses yet.</strong>
-        <p>Upload a video above to create your first counting job.</p>
+        <strong>{{ _('No analyses yet.') }}</strong>
+        <p>{{ _('Upload a video above to create your first counting job.') }}</p>
       </div>
     {% endif %}
     {% if pagination and pagination.pages > 1 %}
       <div class="btn-row" style="margin-top: 16px; justify-content: space-between;">
         {% if pagination.has_prev %}
-          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.prev_num) }}">&larr; Newer</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.prev_num) }}">&larr; {{ _('Newer') }}</a>
         {% else %}<span></span>{% endif %}
-        <span class="muted small">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+        <span class="muted small">{{ _('Page %(page)s of %(pages)s', page=pagination.page, pages=pagination.pages) }}</span>
         {% if pagination.has_next %}
-          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.next_num) }}">Older &rarr;</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.dashboard', page=pagination.next_num) }}">{{ _('Older') }} &rarr;</a>
         {% else %}<span></span>{% endif %}
       </div>
     {% endif %}

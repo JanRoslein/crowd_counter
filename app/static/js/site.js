@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  function t(key) { var I = window.I18N || {}; return I[key] || key; }
+
   var root = document.documentElement;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,7 +14,7 @@
     var syncThemeButton = function () {
       var isDark = root.dataset.theme === 'dark';
       toggle.setAttribute('aria-pressed', String(isDark));
-      toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      toggle.setAttribute('aria-label', isDark ? t('themeLight') : t('themeDark'));
     };
     syncThemeButton();
     toggle.addEventListener('click', function () {
@@ -42,7 +44,7 @@
     var closeMenu = function () {
       mobileMenu.hidden = true;
       navToggle.setAttribute('aria-expanded', 'false');
-      navToggle.setAttribute('aria-label', 'Open menu');
+      navToggle.setAttribute('aria-label', t('openMenu'));
     };
     navToggle.addEventListener('click', function () {
       var open = navToggle.getAttribute('aria-expanded') === 'true';
@@ -51,7 +53,7 @@
       } else {
         mobileMenu.hidden = false;
         navToggle.setAttribute('aria-expanded', 'true');
-        navToggle.setAttribute('aria-label', 'Close menu');
+        navToggle.setAttribute('aria-label', t('closeMenu'));
       }
     });
     mobileMenu.querySelectorAll('a').forEach(function (link) {
@@ -109,7 +111,7 @@
             if (!start) start = timestamp;
             var progress = Math.min((timestamp - start) / duration, 1);
             var eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = Math.round(target * eased).toLocaleString('en-US') + suffix;
+            el.textContent = Math.round(target * eased).toLocaleString(window.APP_LOCALE || 'en') + suffix;
             if (progress < 1) requestAnimationFrame(step);
           };
           requestAnimationFrame(step);

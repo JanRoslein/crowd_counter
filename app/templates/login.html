@@ -1,40 +1,40 @@
 {% extends "base.html" %}
-{% block title %}Sign in — Crowd Counter{% endblock %}
-{% block meta_description %}Sign in to Crowd Counter to review authorized footage and people counts.{% endblock %}
+{% block title %}{{ _('Sign in') }} — Crowd Counter{% endblock %}
+{% block meta_description %}{{ _('Sign in to Crowd Counter to review authorized footage and people counts.') }}{% endblock %}
 
 {% block content %}
 <div class="auth-shell">
   <div class="auth-card">
-    <h1>Welcome back.</h1>
-    <p>Sign in to upload authorized footage and review people counts in your workspace.</p>
+    <h1>{{ _('Welcome back.') }}</h1>
+    <p>{{ _('Sign in to upload authorized footage and review people counts in your workspace.') }}</p>
     <form method="post" class="form-stack" style="margin-top: 24px;">
       <label class="field">
-        <span>Username</span>
-        <input type="text" name="username" required autocomplete="username" placeholder="Enter your username">
+        <span>{{ _('Username') }}</span>
+        <input type="text" name="username" required autocomplete="username" placeholder="{{ _('Enter your username') }}">
       </label>
       <label class="field">
-        <span>Password</span>
-        <input type="password" name="password" required autocomplete="current-password" placeholder="Enter your password">
+        <span>{{ _('Password') }}</span>
+        <input type="password" name="password" required autocomplete="current-password" placeholder="{{ _('Enter your password') }}">
       </label>
       <button type="submit" class="btn btn-primary btn-block">
-        Sign in
+        {{ _('Sign in') }}
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </form>
-    <p class="auth-alt">No account? <a href="{{ url_for('main.register') }}">Create one</a></p>
+    <p class="auth-alt">{% trans register_url=url_for('main.register') %}No account? <a href="{{ register_url }}">Create one</a>{% endtrans %}</p>
   </div>
 
   <div class="auth-aside">
-    <h2>Built for clear, careful field review.</h2>
+    <h2>{{ _('Built for clear, careful field review.') }}</h2>
     <ul class="checklist">
-      <li>Upload common video formats.</li>
-      <li>Mark the area you actually want to count.</li>
-      <li>Get assistive counts and annotated output.</li>
-      <li>Verify disputed counts against original footage.</li>
+      <li>{{ _('Upload common video formats.') }}</li>
+      <li>{{ _('Mark the area you actually want to count.') }}</li>
+      <li>{{ _('Get assistive counts and annotated output.') }}</li>
+      <li>{{ _('Verify disputed counts against original footage.') }}</li>
     </ul>
     <div class="auth-aside-note">
-      <strong>Your footage stays on your infrastructure.</strong>
-      <p>The worker runs in your own environment. No third-party inference calls, no external upload step.</p>
+      <strong>{{ _('Your footage stays on your infrastructure.') }}</strong>
+      <p>{{ _('The worker runs in your own environment. No third-party inference calls, no external upload step.') }}</p>
     </div>
   </div>
 </div>

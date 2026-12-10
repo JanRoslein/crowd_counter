@@ -42,6 +42,9 @@ COPY . /app
 # so the worker never downloads weights at runtime.
 RUN python scripts/download_weights.py
 
+# Compile translation catalogs (.po -> .mo) for Flask-Babel.
+RUN pybabel compile -d translations
+
 RUN mkdir -p /app/uploads /app/results /app/weights
 
 EXPOSE 5000

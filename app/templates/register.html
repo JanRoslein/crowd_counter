@@ -1,44 +1,44 @@
 {% extends "base.html" %}
-{% block title %}Create account — Crowd Counter{% endblock %}
-{% block meta_description %}Create a Crowd Counter account for authorized video review, people counting, and annotated output.{% endblock %}
+{% block title %}{{ _('Create account') }} — Crowd Counter{% endblock %}
+{% block meta_description %}{{ _('Create a Crowd Counter account for authorized video review, people counting, and annotated output.') }}{% endblock %}
 
 {% block content %}
 <div class="auth-shell">
   <div class="auth-card">
-    <h1>Create your review workspace.</h1>
-    <p>Create an account to analyse authorized footage, mark counting zones, and review output. Accounts are for use within your controlled deployment.</p>
+    <h1>{{ _('Create your review workspace.') }}</h1>
+    <p>{{ _('Create an account to analyse authorized footage, mark counting zones, and review output. Accounts are for use within your controlled deployment.') }}</p>
     <form method="post" class="form-stack" style="margin-top: 24px;">
       <label class="field">
-        <span>Username</span>
-        <input type="text" name="username" required minlength="3" autocomplete="username" placeholder="Choose a username">
+        <span>{{ _('Username') }}</span>
+        <input type="text" name="username" required minlength="3" autocomplete="username" placeholder="{{ _('Choose a username') }}">
       </label>
       <label class="field">
-        <span>Password</span>
-        <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters">
+        <span>{{ _('Password') }}</span>
+        <input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="{{ _('At least 6 characters') }}">
       </label>
       <label class="field">
-        <span>Confirm password</span>
-        <input type="password" name="confirm" required minlength="6" autocomplete="new-password" placeholder="Re-enter password">
+        <span>{{ _('Confirm password') }}</span>
+        <input type="password" name="confirm" required minlength="6" autocomplete="new-password" placeholder="{{ _('Re-enter password') }}">
       </label>
       <button type="submit" class="btn btn-primary btn-block">
-        Create account
+        {{ _('Create account') }}
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10h11M11 6l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </form>
-    <p class="auth-alt">Already have an account? <a href="{{ url_for('main.login') }}">Sign in</a></p>
+    <p class="auth-alt">{% trans login_url=url_for('main.login') %}Already have an account? <a href="{{ login_url }}">Sign in</a>{% endtrans %}</p>
   </div>
 
   <div class="auth-aside">
-    <h2>From recorded footage to a reviewable count.</h2>
+    <h2>{{ _('From recorded footage to a reviewable count.') }}</h2>
     <ul class="checklist">
-      <li>Count distinct tracked people inside a marked area.</li>
-      <li>Review temporary person-tracking IDs across frames.</li>
-      <li>Check annotated video and JSON output against source.</li>
-      <li>See peak concurrency as well as total unique tracked people.</li>
+      <li>{{ _('Count distinct tracked people inside a marked area.') }}</li>
+      <li>{{ _('Review temporary person-tracking IDs across frames.') }}</li>
+      <li>{{ _('Check annotated video and JSON output against source.') }}</li>
+      <li>{{ _('See peak concurrency as well as total unique tracked people.') }}</li>
     </ul>
     <div class="auth-aside-note">
-      <strong>No external inference.</strong>
-      <p>The worker runs in your own environment; video is not sent to a third-party inference API. Human verification remains required.</p>
+      <strong>{{ _('No external inference.') }}</strong>
+      <p>{{ _('The worker runs in your own environment; video is not sent to a third-party inference API. Human verification remains required.') }}</p>
     </div>
   </div>
 </div>

@@ -154,6 +154,70 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 - **Dense scenes:** `MAX_DET` raises Ultralytics' per-frame detection cap (default 300; test e.g. 500); `IMG_SIZE` raises inference resolution (e.g. 1280). More boxes are not proof of better accuracy.
 - Counts are assistive; verify critical numbers manually.
 
+## Translations (i18n)
+
+**Language switching.** A language dropdown in the navbar (and mobile menu) lists every supported
+locale in its native name. Choice persists per user session + `cc_lang` preference cookie
+(`SameSite=Lax`, no tracking); `POST /set-language` validates the locale and only allows same-site
+relative redirects. **Selection precedence:** explicit choice > cookie > `Accept-Language` >
+English. Untranslated strings **fall back to English per string**; incomplete locales keep working.
+
+**Supported languages (36 incl. English source + 35 European; codes are Babel/POSIX):**
+en (English), de (Deutsch), fr (Français), es (Español), it (Italiano), pt (Português), nl (Nederlands), pl (Polski), cs (Čeština), sk (Slovenčina), sl (Slovenščina), hr (Hrvatski), sr (Српски), mk (Македонски), bg (Български), el (Ελληνικά), hu (Magyar), ro (Română), fi (Suomi), sv (Svenska), da (Dansk), nb (Norsk bokmål), is (Íslenska), et (Eesti), lv (Latviešu), lt (Lietuvių), ga (Gaeilge), cy (Cymraeg), ca (Català), eu (Euskara), gl (Galego), mt (Malti), tr (Türkçe), uk (Українська), be (Беларуская), ru (Русский).
+
+**Coverage.** All template content is wrapped in Flask-Babel `_()` / `{% trans %}` / `ngettext`:
+all 8 templates, navbar/footer, page titles + meta + OG, form labels + placeholders + hints,
+ARIA labels, buttons, flash messages, server-side validation messages, status labels, `/docs`,
+privacy/terms, landing, dashboard + job views, and JS messages (`roi.js`, `job.js`, `site.js`)
+injected as `window.I18N`, `window.APP_LOCALE`. Locale-aware `format_number`, `format_decimal`,
+`format_percent`, `format_currency`, `format_date`, `format_datetime`, `format_timedelta` are
+registered; pluralization uses `ngettext`; **no separate real-world identity, accuracy, or
+evidence claims are added or weakened by translation.**
+
+**Catalogs.** `messages.pot` + `translations/<code>/LC_MESSAGES/messages.po` (UTF-8; per-language
+plural forms + headers); source msgids are English; `.po` files are committed, `.mo` files are
+built at image build / test time (`pybabel compile`, output `.mo` git-ignored); restart web +
+worker after recompiling.
+
+**Translation status.** **German (`de`) is a complete machine-assisted first-wave draft, not
+native-speaker- or domain-reviewed**; its legal/terms pages render a disclaimer and state that
+the English version controls in case of discrepancy. **Every other locale is scaffolded with
+English fallback** until a reviewed translation is added. **Do not ship `fuzzy` entries**;
+preserve placeholders (`%(name)s`, `%(id)s`, `%(n)s`, `%(x)s`, `{n}`, `<a href="%(repo)s">`,
+`<code>`, `<strong>`; inside `{% trans %}` blocks, `{{ x }}` placeholders extract as `%(x)s`;
+`{n}` is only for JS messages substituted in JavaScript, e.g. `Area: {n} / 4 points placed.`), don't
+translate `Crowd Counter`, `CrowdCounter`, model/tracker names (YOLOv8m, VisDrone-DET, ByteTrack,
+BoT-SORT, FPV), env vars, JSON keys, commands, file formats, URLs, counts/IDs, or machine-readable
+status tokens; verify placeholders + plurals, layout at 390px + desktop, diacritics, disclaimers;
+machine drafts require **native-speaker + police/public-safety domain review**, and
+**legal/privacy/terms + responsible-use wording** needs professional + legal review per language;
+where no verified translation exists, English remains correct. Longest-string German/Finnish/
+Cyrillic/Greek checks recommended. **Pull requests** for new/improved locales welcome (community
+translations); optional Weblate/Crowdin/POEditor hosting.
+
+**Adding a language.** Add `code` + native name to `SUPPORTED_LOCALES` in `app/i18n.py`, run
+`scripts/i18n_scaffold.sh`, fill `msgstr`s, run `scripts/i18n_update.sh`, verify tests +
+rendered output. **Updating strings.** Change the English msgid in template/code, run
+`scripts/i18n_update.sh`, update affected `msgstr`s (clear `fuzzy` after checking), recompile.
+
+**Conda environment:** `conda activate crowd-counter`. **Scripts:**
+```bash
+bash scripts/i18n_update.sh      # pybabel extract + update + compile
+bash scripts/i18n_scaffold.sh   # create translations/<locale>/LC_MESSAGES/messages.po
+```
+Equivalent direct commands:
+```bash
+pybabel extract -F babel.cfg -k _ -k gettext -k ngettext:1,2 -k pgettext -k npgettext \
+  -k lazy_gettext -o messages.pot .
+pybabel update -i messages.pot -d translations
+pybabel compile -d translations
+```
+
+**Not translated:** generated/annotated result videos, JSON report keys and values, worker
+`error_message`, database content, Celery logs, operator documentation (this README), tracker/model
+output; uploaded content is never auto-translated. CSS layout uses wrapping; `dir="ltr"` today,
+RTL-ready `dir` hooks; no extra CDN dependencies added for translations.
+
 ## Model choice (measured on FPV/aerial crowd footage)
 
 Diagnosis of the original undercounting ("only a few people detected"): it was **model

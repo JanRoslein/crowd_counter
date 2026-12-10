@@ -7,3 +7,4 @@ uploads/*
 results/*
 *.log
 .DS_Store
+*.mo
