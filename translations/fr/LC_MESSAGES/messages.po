@@ -22,122 +22,124 @@ msgstr ""
 
 #: app/__init__.py:28
 msgid "Please log in to access this page."
-msgstr ""
+msgstr "Veuillez vous connecter pour accéder à cette page."
 
 #: app/i18n.py:111 app/templates/base.html:325
 msgid "Queued"
-msgstr ""
+msgstr "En attente"
 
 #: app/i18n.py:112 app/templates/base.html:326
 msgid "Pending"
-msgstr ""
+msgstr "En attente"
 
 #: app/i18n.py:113 app/templates/base.html:327
 msgid "Processing"
-msgstr ""
+msgstr "En cours"
 
 #: app/i18n.py:114 app/templates/base.html:328
 msgid "Normalizing"
-msgstr ""
+msgstr "Normalisation"
 
 #: app/i18n.py:115 app/templates/base.html:329
 msgid "Analyzing"
-msgstr ""
+msgstr "Analyse"
 
 #: app/i18n.py:116 app/templates/base.html:330 app/templates/base.html:339
 #: app/templates/index.html:27
 msgid "Completed"
-msgstr ""
+msgstr "Terminé"
 
 #: app/i18n.py:117 app/templates/base.html:331
 msgid "Success"
-msgstr ""
+msgstr "Succès"
 
 #: app/i18n.py:118 app/templates/base.html:332 app/templates/base.html:340
 msgid "Failed"
-msgstr ""
+msgstr "Échec"
 
 #: app/i18n.py:119 app/templates/base.html:333
 msgid "Error"
-msgstr ""
+msgstr "Erreur"
 
 #: app/i18n.py:121 app/templates/base.html:334
 msgid "Unknown"
-msgstr ""
+msgstr "Inconnu"
 
 #: app/routes.py:47
 msgid "ROI data is not valid JSON."
-msgstr ""
+msgstr "Les données ROI ne sont pas un JSON valide."
 
 #: app/routes.py:49
 msgid "ROI must contain exactly 4 points."
-msgstr ""
+msgstr "La ROI doit contenir exactement 4 points."
 
 #: app/routes.py:53
 msgid "Each ROI point must have x and y."
-msgstr ""
+msgstr "Chaque point ROI doit avoir x et y."
 
 #: app/routes.py:57
 msgid "ROI coordinates must be between 0 and 1."
-msgstr ""
+msgstr "Les coordonnées ROI doivent être comprises entre 0 et 1."
 
 #: app/routes.py:65
 msgid "ROI area is too small or points are collinear."
-msgstr ""
+msgstr "La zone ROI est trop petite ou les points sont colinéaires."
 
 #: app/routes.py:84
 msgid "Username must be at least 3 characters."
-msgstr ""
+msgstr "Le nom d'utilisateur doit contenir au moins 3 caractères."
 
 #: app/routes.py:86
 msgid "Password must be at least 6 characters."
-msgstr ""
+msgstr "Le mot de passe doit contenir au moins 6 caractères."
 
 #: app/routes.py:88
 msgid "Passwords do not match."
-msgstr ""
+msgstr "Les mots de passe ne correspondent pas."
 
 #: app/routes.py:90
 msgid "That username is already taken."
-msgstr ""
+msgstr "Ce nom d'utilisateur est déjà pris."
 
 #: app/routes.py:97
 msgid "Account created. Welcome."
-msgstr ""
+msgstr "Compte créé. Bienvenue."
 
 #: app/routes.py:114
 msgid "Invalid username or password."
-msgstr ""
+msgstr "Nom d'utilisateur ou mot de passe incorrect."
 
 #: app/routes.py:135
 msgid "Signed out."
-msgstr ""
+msgstr "Déconnecté."
 
 #: app/routes.py:204
 msgid "Please choose a video file."
-msgstr ""
+msgstr "Veuillez choisir un fichier vidéo."
 
 #: app/routes.py:207
 msgid ""
 "Unsupported file type. Please upload a common video format "
 "(mp4/mov/avi/mkv/webm)."
 msgstr ""
+"Type de fichier non pris en charge. Veuillez téléverser un format vidéo "
+"courant (mp4/mov/avi/mkv/webm)."
 
 #: app/routes.py:237
 msgid "Video uploaded. Analysis has started."
-msgstr ""
+msgstr "Vidéo téléversée. L'analyse a démarré."
 
 #: app/routes.py:308
 msgid "Privacy policy"
-msgstr ""
+msgstr "Politique de confidentialité"
 
 #: app/routes.py:309 app/templates/base.html:296 app/templates/base.html:306
 msgid "Privacy"
-msgstr ""
+msgstr "Confidentialité"
 
 #: app/routes.py:310
 msgid "Your footage stays yours."
-msgstr ""
+msgstr "Vos images restent vôtres."
 
 #: app/routes.py:312
 msgid ""
@@ -145,18 +147,21 @@ msgid ""
 " what the application stores, where it is processed, and how to remove "
 "it."
 msgstr ""
+"Crowd Counter est conçu pour les images sensibles de terrain. Cette page "
+"explique ce que l'application stocke, où c'est traité et comment le "
+"supprimer."
 
 #: app/routes.py:323
 msgid "Terms of use"
-msgstr ""
+msgstr "Conditions d'utilisation"
 
 #: app/routes.py:324 app/templates/base.html:297 app/templates/base.html:307
 msgid "Terms"
-msgstr ""
+msgstr "Conditions"
 
 #: app/routes.py:325
 msgid "Careful tooling, clear expectations."
-msgstr ""
+msgstr "Outils soignés, attentes claires."
 
 #: app/routes.py:327
 msgid ""
@@ -164,10 +169,13 @@ msgid ""
 "acceptable use, ownership of uploaded footage, and the limits of "
 "automated counts."
 msgstr ""
+"Crowd Counter est un outil d'analyse d'aide. Ces conditions décrivent "
+"l'usage autorisé, la propriété du matériel téléversé et les limites des "
+"comptages automatisés."
 
 #: app/templates/base.html:7
 msgid "Crowd Counter — public-safety people counting"
-msgstr ""
+msgstr "Crowd Counter — comptage de personnes pour la sécurité publique"
 
 #: app/templates/base.html:8
 msgid ""
@@ -175,122 +183,127 @@ msgid ""
 "safety teams. Draw a zone, review temporary person tracks, and verify "
 "output against original footage."
 msgstr ""
+"Comptage de personnes open source et auto-hébergé pour les officiers de "
+"police et les équipes de sécurité publique. Tracez une zone, examinez les"
+" pistes temporaires et vérifiez la sortie contre les images originales."
 
 #: app/templates/base.html:9
 msgid ""
 "crowd counting, public safety, police, people counting, FPV drone, video "
 "review, YOLO, ByteTrack, open source"
 msgstr ""
+"comptage de foule, sécurité publique, police, comptage de personnes, "
+"drone FPV, revue vidéo, YOLO, ByteTrack, open source"
 
 #: app/templates/base.html:113
 msgid "Skip to content"
-msgstr ""
+msgstr "Aller au contenu"
 
 #: app/templates/base.html:118 app/templates/base.html:250
 msgid "Crowd Counter home"
-msgstr ""
+msgstr "Accueil Crowd Counter"
 
 #: app/templates/base.html:128
 msgid "Primary navigation"
-msgstr ""
+msgstr "Navigation principale"
 
 #: app/templates/base.html:130 app/templates/base.html:193
 #: app/templates/base.html:266 app/templates/index.html:2
 msgid "Workspace"
-msgstr ""
+msgstr "Espace de travail"
 
 #: app/templates/base.html:131 app/templates/base.html:194
 #: app/templates/base.html:267 app/templates/index.html:43
 msgid "New analysis"
-msgstr ""
+msgstr "Nouvelle analyse"
 
 #: app/templates/base.html:132
 msgid "Recent"
-msgstr ""
+msgstr "Récent"
 
 #: app/templates/base.html:134 app/templates/base.html:197
 msgid "What it does"
-msgstr ""
+msgstr "Ce que ça fait"
 
 #: app/templates/base.html:135 app/templates/base.html:198
 #: app/templates/index.html:80
 msgid "How it works"
-msgstr ""
+msgstr "Comment ça marche"
 
 #: app/templates/base.html:136 app/templates/base.html:199
 #: app/templates/base.html:284
 msgid "Responsible use"
-msgstr ""
+msgstr "Usage responsable"
 
 #: app/templates/base.html:138 app/templates/base.html:305
 msgid "Docs"
-msgstr ""
+msgstr "Docs"
 
 #: app/templates/base.html:139
 msgid "Source"
-msgstr ""
+msgstr "Source"
 
 #: app/templates/base.html:145 app/templates/base.html:207
 msgid "Language"
-msgstr ""
+msgstr "Langue"
 
 #: app/templates/base.html:151 app/templates/base.html:213
 msgid "Apply"
-msgstr ""
+msgstr "Appliquer"
 
 #: app/templates/base.html:153 app/templates/base.html:343
 msgid "Switch to dark mode"
-msgstr ""
+msgstr "Passer en mode sombre"
 
 #: app/templates/base.html:164
 #, python-format
 msgid "Signed in as %(name)s"
-msgstr ""
+msgstr "Connecté en tant que %(name)s"
 
 #: app/templates/base.html:169 app/templates/base.html:216
 #: app/templates/landing.html:30 app/templates/landing.html:339
 msgid "Open workspace"
-msgstr ""
+msgstr "Ouvrir l'espace de travail"
 
 #: app/templates/base.html:173 app/templates/base.html:218
 msgid "Sign out"
-msgstr ""
+msgstr "Se déconnecter"
 
 #: app/templates/base.html:176 app/templates/base.html:222
 #: app/templates/base.html:270 app/templates/login.html:2
 #: app/templates/login.html:20
 msgid "Sign in"
-msgstr ""
+msgstr "Se connecter"
 
 #: app/templates/base.html:178 app/templates/base.html:221
 #: app/templates/base.html:271 app/templates/landing.html:35
 #: app/templates/landing.html:341 app/templates/register.html:2
 #: app/templates/register.html:24
 msgid "Create account"
-msgstr ""
+msgstr "Créer un compte"
 
 #: app/templates/base.html:183 app/templates/base.html:344
 msgid "Open menu"
-msgstr ""
+msgstr "Ouvrir le menu"
 
 #: app/templates/base.html:191
 msgid "Mobile navigation"
-msgstr ""
+msgstr "Navigation mobile"
 
 #: app/templates/base.html:195 app/templates/base.html:268
 #: app/templates/index.html:111
 msgid "Recent analyses"
-msgstr ""
+msgstr "Analyses récentes"
 
 #: app/templates/base.html:201 app/templates/base.html:275
 #: app/templates/docs.html:3 app/templates/docs.html:9
 msgid "Documentation"
-msgstr ""
+msgstr "Documentation"
 
 #: app/templates/base.html:202 app/templates/base.html:291
 #: app/templates/landing.html:120
 msgid "Open source"
-msgstr ""
+msgstr "Open source"
 
 #: app/templates/base.html:259
 msgid ""
@@ -298,131 +311,142 @@ msgid ""
 "safety teams. Footage stays on your infrastructure; counts are assistive "
 "and require human verification."
 msgstr ""
+"Comptage de foule open source et auto-hébergé pour les officiers de "
+"police et les équipes de sécurité publique. Les images restent sur votre "
+"infrastructure ; les comptages sont d'aide et exigent une vérification "
+"humaine."
 
 #: app/templates/base.html:260
 msgid ""
 "Deploy on infrastructure you control. Follow lawful-use, privacy, "
 "retention, evidence, and departmental requirements."
 msgstr ""
+"Déployez sur une infrastructure que vous contrôlez. Respectez les "
+"exigences d'usage licite, de confidentialité, de conservation, de preuve "
+"et de la hiérarchie."
 
 #: app/templates/base.html:265
 msgid "Operate"
-msgstr ""
+msgstr "Exploiter"
 
 #: app/templates/base.html:276 app/templates/docs.html:31
 msgid "Overview"
-msgstr ""
+msgstr "Aperçu"
 
 #: app/templates/base.html:277 app/templates/docs.html:97
 msgid "How tracking works"
-msgstr ""
+msgstr "Comment le suivi fonctionne"
 
 #: app/templates/base.html:278 app/templates/docs.html:138
 msgid "How counting works"
-msgstr ""
+msgstr "Comment le comptage fonctionne"
 
 #: app/templates/base.html:279 app/templates/docs.html:178
 msgid "Review output"
-msgstr ""
+msgstr "Examiner la sortie"
 
 #: app/templates/base.html:280
 msgid "Self-hosting"
-msgstr ""
+msgstr "Auto-hébergement"
 
 #: app/templates/base.html:283
 msgid "Public safety"
-msgstr ""
+msgstr "Sécurité publique"
 
 #: app/templates/base.html:285 app/templates/docs.html:186
 msgid "Verification checklist"
-msgstr ""
+msgstr "Liste de vérification"
 
 #: app/templates/base.html:286
 msgid "FAQ"
-msgstr ""
+msgstr "FAQ"
 
 #: app/templates/base.html:287 app/templates/base.html:308
 msgid "Data handling"
-msgstr ""
+msgstr "Traitement des données"
 
 #: app/templates/base.html:288 app/templates/legal.html:34
 msgid "Acceptable use"
-msgstr ""
+msgstr "Usage autorisé"
 
 #: app/templates/base.html:292
 msgid "Source code"
-msgstr ""
+msgstr "Code source"
 
 #: app/templates/base.html:293
 msgid "Report an issue"
-msgstr ""
+msgstr "Signaler un problème"
 
 #: app/templates/base.html:294
 msgid "Sitemap"
-msgstr ""
+msgstr "Plan du site"
 
 #: app/templates/base.html:295
 msgid "Robots"
-msgstr ""
+msgstr "Robots"
 
 #: app/templates/base.html:303
 msgid ""
 "Crowd Counter contributors. Open source; check the repository for "
 "licensing details."
 msgstr ""
+"Contributeurs Crowd Counter. Open source ; voir le dépôt pour les détails"
+" de licence."
 
 #: app/templates/base.html:304
 msgid "Footer legal links"
-msgstr ""
+msgstr "Liens légaux du pied de page"
 
 #: app/templates/base.html:311
 msgid "Crowd Counter source code on GitHub"
-msgstr ""
+msgstr "Code source Crowd Counter sur GitHub"
 
 #: app/templates/base.html:321 app/templates/index.html:71
 msgid "Area not set yet. Place 4 points to continue."
-msgstr ""
+msgstr "Zone non définie. Placez 4 points pour continuer."
 
 #: app/templates/base.html:322
 #, python-brace-format
 msgid "Area: {n} / 4 points placed. Click to add more."
-msgstr ""
+msgstr "Zone : {n} / 4 points placés. Cliquez pour en ajouter."
 
 #: app/templates/base.html:323
 msgid "Counting area set (4 points). You can drag points to adjust."
-msgstr ""
+msgstr "Zone de comptage définie (4 points). Vous pouvez déplacer les points."
 
 #: app/templates/base.html:324
 msgid "Please place exactly 4 points to define the counting area before starting."
 msgstr ""
+"Veuillez placer exactement 4 points pour définir la zone de comptage "
+"avant de démarrer."
 
 #: app/templates/base.html:335
 msgid "Queued — waiting for worker..."
-msgstr ""
+msgstr "En attente du worker..."
 
 #: app/templates/base.html:336
 msgid "Converting video format..."
-msgstr ""
+msgstr "Conversion du format vidéo..."
 
 #: app/templates/base.html:337
 msgid "Starting analysis..."
-msgstr ""
+msgstr "Démarrage de l'analyse..."
 
 #: app/templates/base.html:338
 msgid "Detecting and tracking people..."
-msgstr ""
+msgstr "Détection et suivi des personnes..."
 
 #: app/templates/base.html:341
 msgid "Status:"
-msgstr ""
+msgstr "Statut :"
 
 #: app/templates/base.html:342
 msgid "Switch to light mode"
-msgstr ""
+msgstr "Passer en mode clair"
 
 #: app/templates/base.html:345
 msgid "Close menu"
-msgstr ""
+msgstr "Fermer le menu"
 
 #: app/templates/docs.html:4
 msgid ""
@@ -430,6 +454,9 @@ msgid ""
 "tracking, counting-zone rules, unique-in-area and peak concurrency "
 "outputs, verification, responsible public-safety use, and self-hosting."
 msgstr ""
+"Documentation Crowd Counter : flux de revue vidéo, suivi ByteTrack, "
+"règles de zone de comptage, sorties unique-in-area et pic de concurrence,"
+" vérification, usage responsable en sécurité publique, auto-hébergement."
 
 #: app/templates/docs.html:11
 msgid ""
@@ -441,10 +468,16 @@ msgid ""
 "pipeline, outputs, verification checks,\n"
 "      and deployment boundaries."
 msgstr ""
+"Crowd Counter est une aide à la revue open source et auto-hébergée pour "
+"les officiers de police et les équipes de sécurité publique. Il produit "
+"des comptages de personnes d'aide à partir de vidéos obtenues légalement "
+"; il n'identifie pas les personnes et n'établit pas ce qui s'est passé. "
+"Cette page explique le pipeline de suivi et comptage réel, les sorties, "
+"les contrôles de vérification et les limites de déploiement."
 
 #: app/templates/docs.html:17
 msgid "On this page"
-msgstr ""
+msgstr "Sur cette page"
 
 #: app/templates/docs.html:33
 msgid ""
@@ -458,6 +491,14 @@ msgid ""
 "PostgreSQL, and Redis can all remain on\n"
 "        infrastructure you control. No external inference API is called."
 msgstr ""
+"Téléversez une vidéo, marquez une zone de comptage à quatre points sur "
+"une image d'aperçu et lancez l'analyse. Un worker Celery en arrière-plan "
+"conserve votre téléversement original, crée une copie H.264 normalisée, "
+"exécute la détection locale de personnes et le suivi ByteTrack, compare "
+"les personnes suivies à votre zone, écrit une vidéo annotée et enregistre"
+" un résumé JSON. Requêtes web, traitement, fichiers, poids du modèle, "
+"PostgreSQL et Redis peuvent rester sur votre infrastructure. Aucune API "
+"d'inférence externe n'est appelée."
 
 #: app/templates/docs.html:40
 msgid ""
@@ -468,10 +509,15 @@ msgid ""
 "        missed, people who cannot be seen, tracking errors, and an "
 "incorrectly placed zone can change the result."
 msgstr ""
+"Les deux chiffres clés sont <strong>Unique in area</strong> et "
+"<strong>Max in area at once</strong>. Ce ne sont pas des comptages "
+"d'individus vérifiés, d'identités, d'infractions ou d'incidents. Frames "
+"manquées, personnes invisibles, erreurs de suivi et zone mal placée "
+"peuvent changer le résultat."
 
 #: app/templates/docs.html:47
 msgid "Analysis workflow"
-msgstr ""
+msgstr "Flux d'analyse"
 
 #: app/templates/docs.html:50
 msgid ""
@@ -483,6 +529,11 @@ msgid ""
 "adequate lighting, and limited obstruction\n"
 "          gives the review a better starting point."
 msgstr ""
+"<strong>Préparer des images autorisées.</strong> Téléversez MP4, MOV, "
+"AVI, MKV, M4V ou WebM dans la limite de taille. Conservez un original "
+"inchangé selon votre politique de gestion documentaire. Une vidéo stable,"
+" personnes clairement visibles, angle adapté, éclairage suffisant, "
+"obstruction limitée, facilite la revue."
 
 #: app/templates/docs.html:56
 msgid ""
@@ -495,6 +546,12 @@ msgid ""
 "          include: presence in frame is not the same as presence inside "
 "the zone."
 msgstr ""
+"<strong>Choisir une image et marquer la zone.</strong> Cliquez quatre "
+"points dans l'ordre autour d'un quadrilatère d'aire non nulle, ou "
+"utilisez le raccourci rectangle. Faites glisser un point pour l'ajuster. "
+"L'app rejette les points manquants, hors limites, colinéaires ou d'aire "
+"nulle. Gardez à l'esprit quelles personnes inclure : être dans l'image "
+"n'est pas être dans la zone."
 
 #: app/templates/docs.html:62
 msgid ""
@@ -505,6 +562,10 @@ msgid ""
 "          your normalized zone. Progress is shown while the job runs. "
 "Only processed frames can contribute."
 msgstr ""
+"<strong>Lancer l'analyse.</strong> Le worker normalise la vidéo en MP4 "
+"H.264, lit FPS, dimensions, durée et nombre de frames, exécute détection "
+"et suivi frame par frame, applique votre zone normalisée. La progression "
+"s'affiche. Seules les frames traitées comptent."
 
 #: app/templates/docs.html:67
 msgid ""
@@ -515,14 +576,19 @@ msgid ""
 "          your department's procedures. Crowd Counter does not let a "
 "count override human judgement."
 msgstr ""
+"<strong>Vérifier et corriger.</strong> Comparez original, copie "
+"normalisée et sortie annotée ; examinez les frames litigieuses ; vérifiez"
+" le placement de zone et les comptages échantillonnés ; documentez "
+"vérification et conclusion selon les procédures. Crowd Counter ne "
+"remplace pas le jugement humain."
 
 #: app/templates/docs.html:75
 msgid "Footage and counting-zone requirements"
-msgstr ""
+msgstr "Exigences sur les images et la zone de comptage"
 
 #: app/templates/docs.html:76
 msgid "Video"
-msgstr ""
+msgstr "Vidéo"
 
 #: app/templates/docs.html:78
 msgid ""
@@ -537,28 +603,42 @@ msgid ""
 "        settings can improve recall on small people at additional compute"
 " cost but do not guarantee accuracy."
 msgstr ""
+"Le téléversement web accepte les formats courants ; le worker normalise "
+"avec ffmpeg. MP4 (H.264) qui se lit de façon fiable est un bon point de "
+"départ. La résolution source n'a pas à égaler la sortie, mais les "
+"personnes minuscules, floues, compressées, rapides ou masquées sont plus "
+"difficiles. Résolution d'inférence (<code>IMG_SIZE</code>) et choix "
+"détecteur/modèle sont des réglages opérateur ; des réglages plus hauts "
+"peuvent améliorer le recall sur petites personnes au prix du calcul, sans"
+" garantie."
 
 #: app/templates/docs.html:85
 msgid "Counting zone"
-msgstr ""
+msgstr "Zone de comptage"
 
 #: app/templates/docs.html:87
 msgid ""
 "Exactly four points; any ordered, non-zero-area quadrilateral, not only a"
 " rectangle."
 msgstr ""
+"Exactement quatre points ; tout quadrilatère ordonné d'aire non nulle, "
+"pas seulement un rectangle."
 
 #: app/templates/docs.html:88
 msgid ""
 "Coordinates are normalized to the frame: each <code>x</code> and "
 "<code>y</code> value is between 0 and 1."
 msgstr ""
+"Coordonnées normalisées à l'image : chaque valeur <code>x</code> et "
+"<code>y</code> est entre 0 et 1."
 
 #: app/templates/docs.html:89
 msgid ""
 "The same normalized zone can apply to different source resolutions, but "
 "it must match what you want in this particular view."
 msgstr ""
+"La même zone normalisée s'applique à diverses résolutions, mais doit "
+"correspondre à la vue voulue."
 
 #: app/templates/docs.html:90
 msgid ""
@@ -566,12 +646,17 @@ msgid ""
 "measure distance, camera calibration, location, or where a person's feet "
 "touch the ground."
 msgstr ""
+"Le test est dans l'espace image, pas la géométrie réelle. Il ne mesure "
+"pas distance, calibration caméra, localisation ni où les pieds touchent "
+"le sol."
 
 #: app/templates/docs.html:91
 msgid ""
 "A person contributes only when their detected bounding-box center is "
 "inside or on the polygon boundary."
 msgstr ""
+"Une personne ne compte que si le centre de sa bounding box détectée est "
+"dans le polygone ou sur sa bordure."
 
 #: app/templates/docs.html:92
 msgid ""
@@ -579,6 +664,9 @@ msgid ""
 "outside your intended area; it can also exclude in-frame people outside "
 "the zone."
 msgstr ""
+"Le choix de zone ne récupère pas les personnes non vues par le détecteur "
+"ni celles hors zone voulue ; il peut exclure des personnes dans l'image "
+"mais hors zone."
 
 #: app/templates/docs.html:100
 msgid ""
@@ -597,6 +685,17 @@ msgid ""
 "          A detection is a temporary person bounding box, not a verified "
 "name or identity."
 msgstr ""
+"<strong>Détection de personnes.</strong> Un détecteur YOLO compatible "
+"Ultralytics scanne chaque frame. Le checkpoint livré est YOLOv8m fine-"
+"tuned sur VisDrone-DET pour images aériennes/drone ; les poids se "
+"chargent depuis le disque et <code>YOLO_MODEL_PATH</code> choisit le "
+"checkpoint. Les IDs de classe personne sont filtrés avec "
+"<code>PERSON_CLASSES</code> et doivent correspondre à la carte du "
+"checkpoint (VisDrone : pedestrian=<code>0</code>, people=<code>1</code>)."
+" <code>CONFIDENCE</code> fixe le seuil de confiance, <code>IOU</code> "
+"l'IoU d'inférence, <code>IMG_SIZE</code> la taille (défaut 1280 pour "
+"petites personnes FPV). Une détection est une bounding box temporaire, "
+"pas un nom vérifié ni une identité."
 
 #: app/templates/docs.html:109
 msgid ""
@@ -614,6 +713,16 @@ msgid ""
 "survive an absence. <code>TRACKER_CONFIG</code>\n"
 "          can point to another compatible configuration."
 msgstr ""
+"<strong>IDs temporaires.</strong> ByteTrack associe les détections "
+"actuelles aux pistes existantes et attribue des IDs temporaires. "
+"Confiance et matching aident l'association. Le "
+"<code>trackers/bytetrack_person.yaml</code> livré utilise "
+"<code>track_high_thresh=0.25</code>, <code>track_low_thresh=0.1</code>, "
+"<code>new_track_thresh=0.3</code>, <code>track_buffer=60</code>, "
+"<code>match_thresh=0.8</code>, <code>fuse_score=false</code>. "
+"<code>track_buffer</code> est un nombre de frames pour garder les pistes "
+"perdues, pas une garantie. <code>TRACKER_CONFIG</code> peut pointer vers "
+"une autre configuration."
 
 #: app/templates/docs.html:118
 msgid ""
@@ -632,6 +741,17 @@ msgid ""
 "          or person re-identification, and are not correlated across "
 "jobs. No separate real-world identity is inferred."
 msgstr ""
+"<strong>Continuité et échec.</strong> Si l'association réussit, la "
+"personne garde son ID temporaire ; de courts trous peuvent être comblés. "
+"Si elle sort du champ, est masquée, manquée ou non ré-associée, la piste "
+"peut finir ; le retour reçoit un nouvel ID. Les pistes peuvent se scinder"
+" ou fusionner. Un QA sur images aériennes a montré pistes doublons et "
+"churn d'ID dans les groupes denses — une personne tenue par deux IDs, ou "
+"nouveaux IDs pour des personnes déjà suivies —, donc "
+"<code>unique_count</code> peut sur-compter ; comptages d'aide. IDs "
+"limités à cette analyse, sans reconnaissance faciale ni "
+"ré-identification, non corrélés entre travaux. Aucune identité réelle "
+"déduite."
 
 #: app/templates/docs.html:127
 msgid ""
@@ -647,11 +767,19 @@ msgid ""
 "temporary ID, confidence, tracked center, zone,\n"
 "          and running totals."
 msgstr ""
+"<strong>Test du centre.</strong> Pour chaque box, Crowd Counter utilise "
+"le centre en pixels <code>((x1 + x2) / 2, (y1 + y2) / 2)</code>. C'est le"
+" centre, pas une épaule, un pied, une main ni tout le corps, qui doit "
+"entrer dans le polygone. Boxes dessinées autour des personnes ; points "
+"centraux montrent ce qui est testé. Boxes intérieures vertes, extérieures"
+" grises ; une box intérieure visible ne compte que si elle a un ID "
+"temporaire. La sortie annotée montre ID, confiance, centre suivi, zone, "
+"totaux courants."
 
 #: app/templates/docs.html:139 app/templates/job.html:33
 #: app/templates/landing.html:179
 msgid "Unique in area"
-msgstr ""
+msgstr "Unique dans la zone"
 
 #: app/templates/docs.html:141
 msgid ""
@@ -662,6 +790,11 @@ msgid ""
 "        this job's unique set for the rest of the video; leaving and re-"
 "entering does not add another count."
 msgstr ""
+"Le nombre d'<strong>IDs de piste temporaires distincts</strong> dont le "
+"centre de la bounding box a été dans la zone à quatre points dans au "
+"moins une frame traitée. Une fois un ID valide entré, il reste dans "
+"l'ensemble unique de ce travail pour le reste de la vidéo ; sortir et "
+"revenir n'ajoute rien."
 
 #: app/templates/docs.html:146
 msgid ""
@@ -669,6 +802,8 @@ msgid ""
 " and number of times a person crosses a boundary do not increase "
 "<code>unique_count</code>."
 msgstr ""
+"<strong>Pas un compteur d'entrées.</strong> Ré-entrées, passages répétés "
+"et franchissements ne augmentent pas <code>unique_count</code>."
 
 #: app/templates/docs.html:147
 msgid ""
@@ -676,6 +811,9 @@ msgid ""
 "contribute more than one temporary ID if tracking splits or fails; two "
 "people cannot be ruled out simply because a count looks plausible."
 msgstr ""
+"<strong>Pas une identité vérifiée.</strong> Une personne réelle peut "
+"donner plusieurs IDs temporaires si le suivi se scinde ou échoue ; deux "
+"personnes ne peuvent être exclues car le comptage paraît plausible."
 
 #: app/templates/docs.html:148
 msgid ""
@@ -683,6 +821,9 @@ msgid ""
 "counted separately. People inside a zone without a temporary ID do not "
 "contribute."
 msgstr ""
+"<strong>Par analyse.</strong> La même personne dans un autre travail est "
+"comptée séparément. Les personnes dans la zone sans ID temporaire ne "
+"comptent pas."
 
 #: app/templates/docs.html:149
 msgid ""
@@ -691,11 +832,15 @@ msgid ""
 "merged people can remove them. A person not inside in any processed frame"
 " does not contribute."
 msgstr ""
+"<strong>Les changements d'ID sur-comptent ; les manques sous-"
+"comptent.</strong> Pistes faux positifs ajoutent ; personnes manquées ou "
+"fusionnées enlèvent. Une personne jamais intérieure dans une frame "
+"traitée ne compte pas."
 
 #: app/templates/docs.html:152 app/templates/job.html:37
 #: app/templates/landing.html:180
 msgid "Max in area at once"
-msgstr ""
+msgstr "Max. simultanés dans la zone"
 
 #: app/templates/docs.html:154
 msgid ""
@@ -711,30 +856,41 @@ msgid ""
 "Ultralytics returns; it does not require a\n"
 "        separate per-frame report."
 msgstr ""
+"Le nombre maximal de <strong>personnes suivies valides</strong> dans la "
+"zone sur une frame traitée. Mesure la concurrence maximale parmi les "
+"détections suivies, pas le total de personnes distinctes. Frames avec "
+"boxes intérieures non suivies ne contribuent pas. Personnes manquées, "
+"problèmes d'ID, faux positifs, frames sautées et sampling influent ; ne "
+"certifie pas l'occupation. Le worker vérifie chaque frame renvoyée par "
+"Ultralytics."
 
 #: app/templates/docs.html:162
 msgid "JSON output"
-msgstr ""
+msgstr "Sortie JSON"
 
 #: app/templates/docs.html:164
 msgid "<code>unique_count</code>: distinct inside temporary track IDs."
-msgstr ""
+msgstr "<code>unique_count</code> : IDs temporaires distincts intérieurs."
 
 #: app/templates/docs.html:165
 msgid ""
 "<code>max_concurrent_in_area</code>: peak inside temporary tracks in one "
 "frame."
 msgstr ""
+"<code>max_concurrent_in_area</code> : pic de pistes temporaires "
+"intérieures en une frame."
 
 #: app/templates/docs.html:166
 msgid ""
 "<code>frame_count</code>, <code>duration_seconds</code>, "
 "<code>fps</code>: processed/video timing information."
 msgstr ""
+"<code>frame_count</code>, <code>duration_seconds</code>, <code>fps</code>"
+" : timing vidéo/traité."
 
 #: app/templates/docs.html:167
 msgid "<code>roi_points_norm</code>: your four normalized zone points."
-msgstr ""
+msgstr "<code>roi_points_norm</code> : vos quatre points de zone normalisés."
 
 #: app/templates/docs.html:168
 msgid ""
@@ -744,6 +900,10 @@ msgid ""
 "the final frame when total frames are known), not a complete per-frame "
 "log."
 msgstr ""
+"<code>samples</code> : échantillons périodiques avec <code>frame</code>, "
+"<code>unique_in_area</code> cumulé, <code>in_area_now</code> actuel ; "
+"toutes les 10 frames (et la dernière si le total est connu), pas un log "
+"complet."
 
 #: app/templates/docs.html:169
 msgid ""
@@ -752,6 +912,10 @@ msgid ""
 "<code>person_classes</code>, <code>device</code>, and <code>half</code>: "
 "model and inference settings retained for review."
 msgstr ""
+"<code>model_path</code>, <code>tracker</code>, <code>confidence</code>, "
+"<code>iou</code>, <code>imgsz</code>, <code>max_det</code>, "
+"<code>person_classes</code>, <code>device</code>, <code>half</code> : "
+"réglages modèle/inférence conservés."
 
 #: app/templates/docs.html:172
 msgid ""
@@ -760,16 +924,21 @@ msgid ""
 "        creation time, status, and any error. Dashboard totals across "
 "jobs do not mean distinct people across videos."
 msgstr ""
+"Page travail et tableau de bord montrent comptages, frames, durée, "
+"progression, fichier, heure, statut, erreur. Totaux inter-travaux ne "
+"signifient pas personnes distinctes entre vidéos."
 
 #: app/templates/docs.html:179
 msgid "Outputs available after completion:"
-msgstr ""
+msgstr "Sorties disponibles après achèvement :"
 
 #: app/templates/docs.html:181
 msgid ""
 "The original uploaded video remains stored; the job page serves the "
 "normalized working copy when available."
 msgstr ""
+"La vidéo originale reste stockée ; la page sert la copie normalisée si "
+"disponible."
 
 #: app/templates/docs.html:182
 msgid ""
@@ -777,30 +946,40 @@ msgid ""
 "and running totals; it contains no newly generated narration or identity "
 "finding."
 msgstr ""
+"Le MP4 annoté montre boxes, IDs temporaires, confiance, centres, zone, "
+"totaux ; sans narration générée ni constatation d'identité."
 
 #: app/templates/docs.html:183
 msgid ""
 "The downloadable JSON summary contains the fields above. It is not a "
 "chain-of-custody record or a certified accuracy report."
 msgstr ""
+"Le résumé JSON contient les champs ci-dessus. Pas une chaîne de "
+"conservation ni un rapport d'exactitude certifié."
 
 #: app/templates/docs.html:188
 msgid ""
 "Confirm authorized access, appropriate policy, lawful collection, and "
 "permission to process the footage."
 msgstr ""
+"Confirmer accès autorisé, politique adaptée, collecte licite, permission "
+"de traiter."
 
 #: app/templates/docs.html:189
 msgid ""
 "Check that original footage is unchanged and identify it according to "
 "your records rules."
 msgstr ""
+"Vérifier l'original inchangé et l'identifier selon les règles "
+"documentaires."
 
 #: app/templates/docs.html:190
 msgid ""
 "Check zone corners against the intended ground area; check camera view, "
 "resolution, lighting, motion, blur, compression, occlusion, and density."
 msgstr ""
+"Vérifier les coins de zone contre la zone au sol voulue ; vue caméra, "
+"résolution, lumière, mouvement, flou, compression, masquage, densité."
 
 #: app/templates/docs.html:191
 msgid ""
@@ -808,6 +987,9 @@ msgid ""
 "boundary crossings, entries/exits, re-entries, people hidden by others, "
 "and any frames not processed."
 msgstr ""
+"Revoir les moments litigieux frame par frame dans l'original : "
+"franchissements, entrées/sorties, ré-entrées, personnes masquées, frames "
+"non traitées."
 
 #: app/templates/docs.html:192
 msgid ""
@@ -815,6 +997,9 @@ msgid ""
 "positives, ID splits/merges, ID switches, merged tracks, and people "
 "counted in the wrong area."
 msgstr ""
+"Vérifier boxes et IDs : personnes manquées, faux positifs, "
+"scissions/fusions, changements d'ID, pistes fusionnées, comptages dans "
+"mauvaise zone."
 
 #: app/templates/docs.html:193
 msgid ""
@@ -822,6 +1007,9 @@ msgid ""
 "samples, model, tracker, confidence, IoU, inference size, classes, zone, "
 "FPS, duration, and frame count."
 msgstr ""
+"Comparer <code>unique_count</code>, <code>max_concurrent_in_area</code>, "
+"samples, modèle, tracker, confiance, IoU, taille, classes, zone, FPS, "
+"durée, frames."
 
 #: app/templates/docs.html:194
 msgid ""
@@ -829,6 +1017,8 @@ msgid ""
 "and final count according to departmental procedure; preserve evidence "
 "handling separately."
 msgstr ""
+"Appliquer corrections manuelles ; consigner relecteur, méthode, raison, "
+"heure, comptage final selon procédure ; gérer la preuve séparément."
 
 #: app/templates/docs.html:197
 msgid ""
@@ -838,10 +1028,15 @@ msgid ""
 "admissibility check, or replacement for\n"
 "        an officer's review of source material."
 msgstr ""
+"Les chiffres critiques ne reposent pas sur la seule sortie automatisée. "
+"Crowd Counter ne fournit ni détermination officielle d'occupation, ni "
+"constatation criminelle, ni transfert de garde, ni contrôle "
+"d'admissibilité, ni remplacement de la revue par un officier du matériel "
+"source."
 
 #: app/templates/docs.html:204
 msgid "Responsible use for police and public safety"
-msgstr ""
+msgstr "Usage responsable pour la police et la sécurité publique"
 
 #: app/templates/docs.html:206
 msgid ""
@@ -849,6 +1044,9 @@ msgid ""
 "access and analyse; restrict workspace accounts, server access, uploads, "
 "results, logs, backups, and exports."
 msgstr ""
+"<strong>Autorisation :</strong> ne traiter que les images auxquelles vous"
+" avez droit ; restreindre comptes, accès serveur, téléversements, "
+"résultats, logs, sauvegardes, exports."
 
 #: app/templates/docs.html:207
 msgid ""
@@ -857,6 +1055,9 @@ msgid ""
 "application only filters person class; it does not perform surveillance "
 "matching."
 msgstr ""
+"<strong>Finalité et proportionnalité :</strong> usage défini et licite ; "
+"pas de collecte indiscriminée. L'app ne filtre que la classe personne ; "
+"pas de surveillance matching."
 
 #: app/templates/docs.html:208
 msgid ""
@@ -864,6 +1065,9 @@ msgid ""
 "someone is, political/private attributes, religion, health, affiliation, "
 "lawful compliance, or intent from temporary tracks or counts."
 msgstr ""
+"<strong>Pas d'inférence d'identité ou d'intention :</strong> ne déduisez "
+"pas qui est quelqu'un, attributs privés/politiques, religion, santé, "
+"affiliation, conformité ou intention."
 
 #: app/templates/docs.html:209
 msgid ""
@@ -871,6 +1075,9 @@ msgid ""
 "automated counts can be wrong and cannot establish facts, guilt, "
 "liability, or responsibility."
 msgstr ""
+"<strong>Jugement humain :</strong> vérifier images et contexte original ;"
+" les comptages automatisés peuvent errer et ne prouvent ni faits, ni "
+"culpabilité, ni responsabilité."
 
 #: app/templates/docs.html:210
 msgid ""
@@ -879,6 +1086,10 @@ msgid ""
 "records-management rules, labour/community concerns, and any requirements"
 " for independent review."
 msgstr ""
+"<strong>Politiques et droits :</strong> règles du service, "
+"confidentialité, protection des données, communication, conservation, "
+"normes de preuve, gestion documentaire, préoccupations "
+"sociales/communautaires, revue indépendante."
 
 #: app/templates/docs.html:211
 msgid ""
@@ -887,6 +1098,10 @@ msgid ""
 "model files are stored; apply access control, retention, deletion, audit,"
 " and incident-response procedures."
 msgstr ""
+"<strong>Cycle de vie :</strong> savoir où sont originals, copies "
+"normalisées, sorties annotées, JSON, enregistrements, logs, caches, "
+"sauvegardes, poids ; appliquer contrôle d'accès, conservation, "
+"suppression, audit, réponse aux incidents."
 
 #: app/templates/docs.html:214
 #, python-format
@@ -897,10 +1112,14 @@ msgid ""
 "Confidential or sensitive footage requires\n"
 "        appropriate deployment controls."
 msgstr ""
+"Voir <a href=\"%(privacy_url)s\">Politique de confidentialité</a>, <a "
+"href=\"%(terms_url)s\">Conditions d'utilisation</a>, documentation du "
+"dépôt avant usage. Images confidentielles exigent des contrôles de "
+"déploiement adaptés."
 
 #: app/templates/docs.html:221
 msgid "Self-hosting and open source"
-msgstr ""
+msgstr "Auto-hébergement et open source"
 
 #: app/templates/docs.html:223
 msgid ""
@@ -916,6 +1135,12 @@ msgid ""
 "exact CPU/CUDA image choices and current\n"
 "        model-weight instructions."
 msgstr ""
+"Crowd Counter utilise Flask, PostgreSQL, Redis, Celery, ffmpeg, poids "
+"locaux. Le dépôt inclut des modèles Docker Compose CPU/GPU ; le compose "
+"principal fournit web, worker, database, Redis. Build + start avec "
+"<code>docker compose up --build</code>, après <code>.env</code>, secrets,"
+" poids, répertoires uploads/results, infrastructure. Voir README pour "
+"images CPU/CUDA et poids actuels."
 
 #: app/templates/docs.html:231
 msgid ""
@@ -933,6 +1158,13 @@ msgid ""
 "        scope jobs to users; they are not a substitute for departmental "
 "access management."
 msgstr ""
+"Réglages opérateur : <code>SECRET_KEY</code>, <code>DATABASE_URL</code>, "
+"URLs Redis/Celery, <code>UPLOAD_DIR</code>, <code>RESULT_DIR</code>, "
+"<code>MAX_CONTENT_LENGTH_MB</code>, <code>YOLO_MODEL_PATH</code>, "
+"<code>TRACKER_CONFIG</code>, <code>CONFIDENCE</code>, <code>IOU</code>, "
+"<code>IMG_SIZE</code>, <code>MAX_DET</code>, <code>PERSON_CLASSES</code>,"
+" <code>DEVICE</code>, <code>RETENTION_DAYS</code>. Production : HTTPS + "
+"proxy + contrôle d'accès. Comptes ne remplacent pas la gestion d'accès."
 
 #: app/templates/docs.html:239
 msgid ""
@@ -943,6 +1175,9 @@ msgid ""
 "        schedule it separately if required, after testing. Backups and "
 "copies must be covered too."
 msgstr ""
+"Pas de nettoyage automatique. <code>scripts/cleanup_expired.py</code> "
+"peut retirer travaux et fichiers plus vieux que la durée si exécuté ; "
+"planifier après tests. Sauvegardes et copies aussi."
 
 #: app/templates/docs.html:244
 #, python-format
@@ -954,25 +1189,31 @@ msgid ""
 "        · Check the repository for licensing, contribution, and "
 "deployment details."
 msgstr ""
+"<a href=\"%(repo)s\" target=\"_blank\" rel=\"noopener noreferrer\">Dépôt "
+"source</a> · <a href=\"%(issues)s\" target=\"_blank\" rel=\"noopener "
+"noreferrer\">Signaler un problème</a> · Voir licence, contribution, "
+"déploiement."
 
 #: app/templates/docs.html:250 app/templates/legal.html:59
 msgid "← Back to the homepage"
-msgstr ""
+msgstr "← Retour à l'accueil"
 
 #: app/templates/index.html:3
 msgid ""
 "Upload footage, draw a counting zone, and review people counts in the "
 "Crowd Counter workspace."
 msgstr ""
+"Téléversez des images, tracez une zone de comptage, revoyez les comptages"
+" dans l'espace Crowd Counter."
 
 #: app/templates/index.html:9
 msgid "Analysis workspace"
-msgstr ""
+msgstr "Espace d'analyse"
 
 #: app/templates/index.html:10
 #, python-format
 msgid "Welcome back, %(name)s."
-msgstr ""
+msgstr "Bienvenue, %(name)s."
 
 #: app/templates/index.html:11
 msgid ""
@@ -980,40 +1221,45 @@ msgid ""
 "first-pass count. Results include an annotated video and a JSON report; "
 "verify disputed numbers against the original."
 msgstr ""
+"Téléversez des images autorisées, marquez la zone voulue, revoyez un "
+"comptage préliminaire. Vidéo annotée + rapport JSON ; vérifiez les "
+"chiffres contre l'original."
 
 #: app/templates/index.html:14
 msgid "Start a new analysis"
-msgstr ""
+msgstr "Démarrer une nouvelle analyse"
 
 #: app/templates/index.html:17
 msgid "View recent analyses"
-msgstr ""
+msgstr "Voir les analyses récentes"
 
 #: app/templates/index.html:20
 msgid "Workspace summary"
-msgstr ""
+msgstr "Aperçu de l'espace"
 
 #: app/templates/index.html:23
 msgid "Total analyses"
-msgstr ""
+msgstr "Analyses totales"
 
 #: app/templates/index.html:31
 msgid "In progress"
-msgstr ""
+msgstr "En cours"
 
 #: app/templates/index.html:33
 msgid ""
 "Sum of unique counts across all analyses. The same person in several "
 "videos is counted more than once."
 msgstr ""
+"Somme des comptages uniques sur toutes les analyses. La même personne "
+"dans plusieurs vidéos est comptée plusieurs fois."
 
 #: app/templates/index.html:35
 msgid "Person-counts (may overlap)"
-msgstr ""
+msgstr "Comptages de personnes (recouvrement possible)"
 
 #: app/templates/index.html:44
 msgid "Step 1 of 2"
-msgstr ""
+msgstr "Étape 1 sur 2"
 
 #: app/templates/index.html:46
 #, python-format
@@ -1022,131 +1268,145 @@ msgid ""
 "footage with a clear view of people gives the best results. Preserve your"
 " original according to policy."
 msgstr ""
+"Formats acceptés : %(formats)s. Taille max : %(max_mb)s Mo. MP4 (H.264) "
+"avec vue claire des personnes fonctionne mieux. Conserver l'original."
 
 #: app/templates/index.html:50
 msgid "Video file"
-msgstr ""
+msgstr "Fichier vidéo"
 
 #: app/templates/index.html:56
 msgid "Counting area (4 points)"
-msgstr ""
+msgstr "Zone de comptage (4 points)"
 
 #: app/templates/index.html:58
 msgid "Use rectangle"
-msgstr ""
+msgstr "Utiliser un rectangle"
 
 #: app/templates/index.html:59
 msgid "Clear points"
-msgstr ""
+msgstr "Effacer les points"
 
 #: app/templates/index.html:62
 msgid ""
 "Click the preview to place four points. Drag a point to adjust it. The "
 "highlighted area is the counting zone."
 msgstr ""
+"Cliquez sur l'aperçu pour placer quatre points. Glissez pour ajuster. La "
+"zone surlignée est la zone de comptage."
 
 #: app/templates/index.html:67
 msgid "Video preview"
-msgstr ""
+msgstr "Aperçu vidéo"
 
 #: app/templates/index.html:68
 msgid "Select a video file to load a preview and draw the counting area."
-msgstr ""
+msgstr "Sélectionnez une vidéo pour charger un aperçu et tracer la zone."
 
 #: app/templates/index.html:75
 msgid "Start analysis"
-msgstr ""
+msgstr "Démarrer l'analyse"
 
 #: app/templates/index.html:82
 msgid ""
 "<strong>Upload</strong> an authorized video file. The worker converts it "
 "to a standard MP4 for processing."
 msgstr ""
+"<strong>Téléverser</strong> une vidéo autorisée. Le worker convertit en "
+"MP4 standard."
 
 #: app/templates/index.html:83
 msgid ""
 "<strong>Mark the area</strong> where people should be counted by placing "
 "four points."
 msgstr ""
+"<strong>Marquer la zone</strong> où compter les personnes avec quatre "
+"points."
 
 #: app/templates/index.html:84
 msgid ""
 "<strong>Run analysis.</strong> People are detected and tracked; distinct "
 "temporary person tracks inside the zone are counted."
 msgstr ""
+"<strong>Lancer.</strong> Personnes détectées et suivies ; pistes "
+"temporaires distinctes dans la zone comptées."
 
 #: app/templates/index.html:85
 msgid ""
 "<strong>Review results.</strong> Open the job for unique count, peak "
 "concurrency, annotated video, and JSON."
 msgstr ""
+"<strong>Vérifier.</strong> Ouvrir le travail pour comptage unique, pic, "
+"vidéo annotée, JSON."
 
 #: app/templates/index.html:89
 msgid "Tips for best results"
-msgstr ""
+msgstr "Conseils pour de meilleurs résultats"
 
 #: app/templates/index.html:91
 msgid "Use stable footage where people are clearly visible."
-msgstr ""
+msgstr "Images stables, personnes clairement visibles."
 
 #: app/templates/index.html:92
 msgid "Draw the zone over the ground area of interest."
-msgstr ""
+msgstr "Tracer la zone sur la zone au sol voulue."
 
 #: app/templates/index.html:93
 msgid "Counts are assistive; confirm critical numbers manually."
-msgstr ""
+msgstr "Comptages d'aide ; confirmer les chiffres critiques manuellement."
 
 #: app/templates/index.html:102
 msgid "On-prem by default"
-msgstr ""
+msgstr "On-prem par défaut"
 
 #: app/templates/index.html:103
 msgid ""
 "Footage is processed by your own worker. Nothing is sent to an external "
 "inference API."
 msgstr ""
+"Traitement par votre worker. Rien n'est envoyé à une API d'inférence "
+"externe."
 
 #: app/templates/index.html:112
 msgid "Your latest upload"
 msgid_plural "Your latest uploads"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
+msgstr[0] "Votre dernier téléversement"
+msgstr[1] "Vos téléversements"
+msgstr[2] "Vos téléversements"
 
 #: app/templates/index.html:124
 msgid "Actions"
-msgstr ""
+msgstr "Actions"
 
 #: app/templates/index.html:135
 msgid "Open"
-msgstr ""
+msgstr "Ouvrir"
 
 #: app/templates/index.html:143
 msgid "No analyses yet."
-msgstr ""
+msgstr "Aucune analyse."
 
 #: app/templates/index.html:144
 msgid "Upload a video above to create your first counting job."
-msgstr ""
+msgstr "Téléversez une vidéo pour créer votre premier comptage."
 
 #: app/templates/index.html:150
 msgid "Newer"
-msgstr ""
+msgstr "Plus récent"
 
 #: app/templates/index.html:152
 #, python-format
 msgid "Page %(page)s of %(pages)s"
-msgstr ""
+msgstr "Page %(page)s sur %(pages)s"
 
 #: app/templates/index.html:154
 msgid "Older"
-msgstr ""
+msgstr "Plus ancien"
 
 #: app/templates/job.html:2 app/templates/job.html:15
 #, python-format
 msgid "Analysis #%(id)s"
-msgstr ""
+msgstr "Analyse #%(id)s"
 
 #: app/templates/job.html:3
 #, python-format
@@ -1154,51 +1414,53 @@ msgid ""
 "Review the people count, peak concurrency, and annotated result for "
 "analysis #%(id)s."
 msgstr ""
+"Vérifier comptage, pic de concurrence, résultat annoté pour l'analyse "
+"#%(id)s."
 
 #: app/templates/job.html:12
 msgid "Back to workspace"
-msgstr ""
+msgstr "Retour à l'espace"
 
 #: app/templates/job.html:16
 #, python-format
 msgid "File: <strong>%(name)s</strong>"
-msgstr ""
+msgstr "Fichier : <strong>%(name)s</strong>"
 
 #: app/templates/job.html:26
 msgid "Result"
-msgstr ""
+msgstr "Résultat"
 
 #: app/templates/job.html:27
 msgid "Updated automatically"
-msgstr ""
+msgstr "Mis à jour automatiquement"
 
 #: app/templates/job.html:41
 msgid "Frames processed"
-msgstr ""
+msgstr "Frames traitées"
 
 #: app/templates/job.html:45
 msgid "Video duration"
-msgstr ""
+msgstr "Durée vidéo"
 
 #: app/templates/job.html:51
 msgid "Processing…"
-msgstr ""
+msgstr "Traitement…"
 
 #: app/templates/job.html:54
 msgid "Analysis progress"
-msgstr ""
+msgstr "Progression de l'analyse"
 
 #: app/templates/job.html:57
 msgid "This page updates automatically. You can leave and come back later."
-msgstr ""
+msgstr "Cette page se met à jour automatiquement. Vous pouvez partir et revenir."
 
 #: app/templates/job.html:61
 msgid "Analysis failed."
-msgstr ""
+msgstr "Analyse échouée."
 
 #: app/templates/job.html:67
 msgid "Analysis complete."
-msgstr ""
+msgstr "Analyse terminée."
 
 #: app/templates/job.html:67
 msgid ""
@@ -1206,36 +1468,41 @@ msgid ""
 "the marked area. Verify disputed numbers against the original; this is "
 "not an identity or legal finding."
 msgstr ""
+"Unique in area compte les pistes temporaires distinctes observées dans la"
+" zone marquée. Vérifier les chiffres contre l'original ; pas une "
+"constatation d'identité ou juridique."
 
 #: app/templates/job.html:72
 msgid "Download report (JSON)"
-msgstr ""
+msgstr "Télécharger le rapport (JSON)"
 
 #: app/templates/job.html:80
 msgid "Counting area"
-msgstr ""
+msgstr "Zone de comptage"
 
 #: app/templates/job.html:82
 msgid "The four-point area used for this analysis."
-msgstr ""
+msgstr "Zone à quatre points utilisée pour cette analyse."
 
 #: app/templates/job.html:87
 msgid ""
 "Tip: use the player to review the footage. The annotated result appears "
 "below when ready."
 msgstr ""
+"Astuce : utilisez le lecteur pour revoir. Le résultat annoté apparaît "
+"quand prêt."
 
 #: app/templates/job.html:93
 msgid "Annotated result video"
-msgstr ""
+msgstr "Vidéo annotée"
 
 #: app/templates/job.html:94
 msgid "Green boxes = inside the counting area"
-msgstr ""
+msgstr "Boxes vertes = dans la zone de comptage"
 
 #: app/templates/landing.html:3
 msgid "Crowd Counter — public-safety crowd review"
-msgstr ""
+msgstr "Crowd Counter — revue de foule pour la sécurité publique"
 
 #: app/templates/landing.html:4
 msgid ""
@@ -1243,18 +1510,21 @@ msgid ""
 " and public-safety teams. Draw a counting zone, review annotated video, "
 "verify counts against original footage."
 msgstr ""
+"Comptage et suivi open source, auto-hébergés pour police et sécurité "
+"publique. Tracez une zone, revoyez la vidéo annotée, vérifiez contre "
+"l'original."
 
 #: app/templates/landing.html:19
 msgid "For police officers and public-safety teams"
-msgstr ""
+msgstr "Pour officiers de police et équipes de sécurité publique"
 
 #: app/templates/landing.html:21
 msgid "Count people."
-msgstr ""
+msgstr "Compter les personnes."
 
 #: app/templates/landing.html:21
 msgid "Review the original."
-msgstr ""
+msgstr "Vérifier l'original."
 
 #: app/templates/landing.html:23
 msgid ""
@@ -1265,54 +1535,57 @@ msgid ""
 "        the original. Open source. Self-hosted. Assistive counts, human "
 "verification."
 msgstr ""
+"Crowd Counter aide à revoir des images enregistrées légalement. Zone de "
+"comptage, pistes temporaires, vidéo annotée + rapport contre l'original. "
+"Open source. Auto-hébergé. Comptages d'aide, vérification humaine."
 
 #: app/templates/landing.html:41
 msgid "Read the docs"
-msgstr ""
+msgstr "Lire la doc"
 
 #: app/templates/landing.html:54
 msgid "Video review"
-msgstr ""
+msgstr "Revue vidéo"
 
 #: app/templates/landing.html:55
 msgid "4-point zone"
-msgstr ""
+msgstr "Zone à 4 points"
 
 #: app/templates/landing.html:59
 msgid "Decorative aerial view of people with a four-point counting zone"
-msgstr ""
+msgstr "Vue aérienne décorative avec personnes et zone à quatre points"
 
 #: app/templates/landing.html:107
 msgid "Person detection + ByteTrack"
-msgstr ""
+msgstr "Détection + ByteTrack"
 
 #: app/templates/landing.html:108
 msgid "Original + annotated review"
-msgstr ""
+msgstr "Original + revue annotée"
 
 #: app/templates/landing.html:116
 msgid "Deployment and review principles"
-msgstr ""
+msgstr "Principes de déploiement et revue"
 
 #: app/templates/landing.html:118
 msgid "Built for controlled public-safety review"
-msgstr ""
+msgstr "Conçu pour la revue contrôlée en sécurité publique"
 
 #: app/templates/landing.html:121
 msgid "Self-hosted"
-msgstr ""
+msgstr "Auto-hébergé"
 
 #: app/templates/landing.html:122
 msgid "On-prem footage"
-msgstr ""
+msgstr "Images on-prem"
 
 #: app/templates/landing.html:123
 msgid "Human verification"
-msgstr ""
+msgstr "Vérification humaine"
 
 #: app/templates/landing.html:132
 msgid "A focused review aid for officers in the field."
-msgstr ""
+msgstr "Une aide à la revue ciblée pour les officiers sur le terrain."
 
 #: app/templates/landing.html:134
 msgid ""
@@ -1321,10 +1594,13 @@ msgid ""
 "        with a reviewable annotated record. It does not identify people "
 "or decide what happened."
 msgstr ""
+"Crowd Counter fait un seul travail : estimer combien de personnes étaient"
+" dans une zone marquée, avec un enregistrement annoté vérifiable. Il "
+"n'identifie pas et ne décide pas."
 
 #: app/templates/landing.html:155
 msgid "Draw the zone that matters"
-msgstr ""
+msgstr "Tracer la zone qui compte"
 
 #: app/templates/landing.html:156
 msgid ""
@@ -1332,18 +1608,20 @@ msgid ""
 "or start with a rectangle. Area coordinates are normalized, not tied to "
 "one resolution."
 msgstr ""
+"Placez une zone à quatre points. Glissez un coin ou partez d'un "
+"rectangle. Coordonnées normalisées, pas liées à une résolution."
 
 #: app/templates/landing.html:158
 msgid "Four-point polygon"
-msgstr ""
+msgstr "Polygone à quatre points"
 
 #: app/templates/landing.html:159
 msgid "Rectangle shortcut"
-msgstr ""
+msgstr "Raccourci rectangle"
 
 #: app/templates/landing.html:176
 msgid "Follow temporary person tracks"
-msgstr ""
+msgstr "Suivre les pistes temporaires"
 
 #: app/templates/landing.html:177
 msgid ""
@@ -1351,10 +1629,12 @@ msgid ""
 " help avoid counting one person repeatedly in every frame; IDs are not "
 "verified identities."
 msgstr ""
+"Détection + ByteTrack attribuent IDs temporaires. Les pistes évitent de "
+"recompter ; IDs non vérifiés."
 
 #: app/templates/landing.html:197
 msgid "Review output against source"
-msgstr ""
+msgstr "Vérifier la sortie contre la source"
 
 #: app/templates/landing.html:198
 msgid ""
@@ -1362,42 +1642,48 @@ msgid ""
 "Download a JSON summary containing counts, zone, samples, duration, "
 "model, tracker, and inference settings."
 msgstr ""
+"Comparer original/normalisé au résultat annoté. JSON : comptages, zone, "
+"samples, durée, modèle, tracker, réglages."
 
 #: app/templates/landing.html:200
 msgid "Annotated MP4"
-msgstr ""
+msgstr "MP4 annoté"
 
 #: app/templates/landing.html:201
 msgid "Downloadable JSON"
-msgstr ""
+msgstr "JSON téléchargeable"
 
 #: app/templates/landing.html:212 app/templates/register.html:32
 msgid "From recorded footage to a reviewable count."
-msgstr ""
+msgstr "De l'image enregistrée au comptage vérifiable."
 
 #: app/templates/landing.html:213
 msgid ""
 "A short workflow for checking a scene without sending video to an "
 "external inference service."
 msgstr ""
+"Flux court pour vérifier une scène sans envoyer de vidéo à un service "
+"externe."
 
 #: app/templates/landing.html:220 app/templates/login.html:36
 msgid "Your footage stays on your infrastructure."
-msgstr ""
+msgstr "Vos images restent sur votre infrastructure."
 
 #: app/templates/landing.html:221
 msgid ""
 "Video is processed by your own worker. The app does not call an external "
 "inference API. Apply your normal access controls and retention rules."
 msgstr ""
+"Traitement par votre worker. Pas d'API externe. Contrôles d'accès + "
+"conservation habituels."
 
 #: app/templates/landing.html:230
 msgid "Upload"
-msgstr ""
+msgstr "Téléverser"
 
 #: app/templates/landing.html:231
 msgid "Bring in authorized footage"
-msgstr ""
+msgstr "Apportez des images autorisées"
 
 #: app/templates/landing.html:232
 msgid ""
@@ -1405,14 +1691,16 @@ msgid ""
 "browser-safe H.264 file before analysis. Preserve your original according"
 " to policy."
 msgstr ""
+"MP4, MOV, AVI, MKV, M4V, WebM. Normalisation H.264. Original conservé "
+"selon policy."
 
 #: app/templates/landing.html:238
 msgid "Mark"
-msgstr ""
+msgstr "Marquer"
 
 #: app/templates/landing.html:239
 msgid "Draw the counting zone"
-msgstr ""
+msgstr "Tracer la zone de comptage"
 
 #: app/templates/landing.html:240
 msgid ""
@@ -1420,14 +1708,16 @@ msgid ""
 "normalized zone can be reviewed later; choose a view where people can "
 "actually be seen."
 msgstr ""
+"Quatre points ordonnés autour d'un quadrilatère d'aire non nulle. Zone "
+"normalisée ; choisissez une vue où les personnes sont visibles."
 
 #: app/templates/landing.html:246
 msgid "Analyse"
-msgstr ""
+msgstr "Analyser"
 
 #: app/templates/landing.html:247
 msgid "Track people inside the zone"
-msgstr ""
+msgstr "Suivre les personnes dans la zone"
 
 #: app/templates/landing.html:248
 msgid ""
@@ -1435,14 +1725,17 @@ msgid ""
 "center is inside the polygon. It records distinct temporary track IDs "
 "observed in area and peak concurrency, not identities or intent."
 msgstr ""
+"Le pipeline vérifie si le centre de bounding box de chaque personne "
+"suivie valide est dans le polygone. IDs temporaires + pic de concurrence,"
+" pas identités ni intention."
 
 #: app/templates/landing.html:254
 msgid "Review"
-msgstr ""
+msgstr "Vérifier"
 
 #: app/templates/landing.html:255
 msgid "Verify counts and evidence"
-msgstr ""
+msgstr "Vérifier comptages et preuve"
 
 #: app/templates/landing.html:256
 msgid ""
@@ -1450,10 +1743,12 @@ msgid ""
 "settings, and check disputed frames in the original. Human review remains"
 " necessary."
 msgstr ""
+"Sortie annotée, samples, réglages, frames litigieuses dans l'original. "
+"Revue humaine nécessaire."
 
 #: app/templates/landing.html:267
 msgid "Useful to an officer. Not a replacement for one."
-msgstr ""
+msgstr "Utile à un officier. Ne remplace pas."
 
 #: app/templates/landing.html:269
 msgid ""
@@ -1462,10 +1757,13 @@ msgid ""
 "        lose or merge tracks, or return an inaccurate number. Treat "
 "output as assistive, not as a legal or evidentiary finding."
 msgstr ""
+"Les comptages automatisés aident à trouver des frames. Ils peuvent "
+"manquer, créer faux positifs, perdre/fusionner, être inexacts. Aide, pas "
+"constatation juridique ou probante."
 
 #: app/templates/landing.html:277
 msgid "Stay within your authority"
-msgstr ""
+msgstr "Rester dans vos pouvoirs"
 
 #: app/templates/landing.html:278
 msgid ""
@@ -1473,10 +1771,12 @@ msgid ""
 "policy, privacy and data-protection law, retention, disclosure, evidence "
 "handling, and local procedure before operational use."
 msgstr ""
+"Traiter seulement les images autorisées. Vérifier policy, "
+"confidentialité, droit, conservation, preuve, procédure locale."
 
 #: app/templates/landing.html:282
 msgid "Check what the camera actually shows"
-msgstr ""
+msgstr "Vérifier ce que la caméra montre vraiment"
 
 #: app/templates/landing.html:283
 msgid ""
@@ -1484,10 +1784,12 @@ msgid ""
 " can affect results. Review disputed moments in the original, record your"
 " verification, and correct the count according to policy."
 msgstr ""
+"Masquage, densité, mouvement, lumière, angle, résolution, perte tracker "
+"influent. Vérifier l'original, consigner, corriger."
 
 #: app/templates/landing.html:287
 msgid "No identity or intent findings"
-msgstr ""
+msgstr "Aucune constatation d'identité ou d'intention"
 
 #: app/templates/landing.html:288
 msgid ""
@@ -1495,10 +1797,12 @@ msgid ""
 "identification. Crowd Counter does not infer names, affiliations, "
 "behaviour, guilt, or lawful compliance from a person's presence."
 msgstr ""
+"IDs temporaires sans reconnaissance faciale. Pas de noms, affiliations, "
+"comportement, culpabilité, conformité déduits."
 
 #: app/templates/landing.html:298
 msgid "Questions officers ask."
-msgstr ""
+msgstr "Questions des officiers."
 
 #: app/templates/landing.html:299
 #, python-format
@@ -1506,10 +1810,12 @@ msgid ""
 "Full output definitions, tracker details, configuration, and responsible-"
 "use notes are in the <a href=\"%(docs_url)s\">documentation</a>."
 msgstr ""
+"Définitions, détails tracker, configuration, usage responsable dans la <a"
+" href=\"%(docs_url)s\">documentation</a>."
 
 #: app/templates/landing.html:304
 msgid "Does my footage leave my server?"
-msgstr ""
+msgstr "Mes images quittent-elles mon serveur ?"
 
 #: app/templates/landing.html:305
 msgid ""
@@ -1518,10 +1824,13 @@ msgid ""
 " weights are read from locations you configure. Continue to protect "
 "access, storage, logs, and retention."
 msgstr ""
+"Aucune API d'inférence externe. App + worker sur votre infra ; "
+"téléversements, copies, résultats, poids lus depuis vos emplacements. "
+"Protéger accès, stockage, logs, conservation."
 
 #: app/templates/landing.html:308
 msgid "What does “unique in area” mean?"
-msgstr ""
+msgstr "Que signifie « Unique in area » ?"
 
 #: app/templates/landing.html:309
 msgid ""
@@ -1530,10 +1839,13 @@ msgid ""
 " is not a count of separate entries, identities, or people across "
 "different jobs."
 msgstr ""
+"Nombre d'IDs temporaires distincts dont le centre de box a été dans la "
+"zone dans au moins une frame. Pas entrées séparées, identités, personnes "
+"entre travaux."
 
 #: app/templates/landing.html:312
 msgid "What does “max in area at once” mean?"
-msgstr ""
+msgstr "Que signifie « Max in area at once » ?"
 
 #: app/templates/landing.html:313
 msgid ""
@@ -1541,10 +1853,12 @@ msgid ""
 "single processed frame. It is not the total number of distinct people "
 "seen during the whole clip."
 msgstr ""
+"Nombre maximal de personnes suivies valides dans la zone en une frame. "
+"Pas le total de personnes distinctes du clip."
 
 #: app/templates/landing.html:316
 msgid "Can the count be used as evidence?"
-msgstr ""
+msgstr "Le comptage peut-il servir de preuve ?"
 
 #: app/templates/landing.html:317
 msgid ""
@@ -1553,10 +1867,12 @@ msgid ""
 "custody, or a factual finding. Verify output and follow your department's"
 " evidence and reporting procedures."
 msgstr ""
+"Vidéo annotée, original, zone, JSON, samples aident la revue humaine. Ne "
+"prouvent pas exactitude, conservation, constatation. Suivre procédures."
 
 #: app/templates/landing.html:320
 msgid "Which video formats can I upload?"
-msgstr ""
+msgstr "Quels formats vidéo téléverser ?"
 
 #: app/templates/landing.html:321
 msgid ""
@@ -1564,10 +1880,12 @@ msgid ""
 "MP4 for review and analysis; MP4 (H.264) footage with a clear view of "
 "people usually works best."
 msgstr ""
+"MP4, MOV, AVI, MKV, M4V, WebM. Normalisation H.264 MP4 ; MP4 (H.264) avec"
+" vue claire des personnes fonctionne mieux."
 
 #: app/templates/landing.html:324
 msgid "Is it open source and self-hosted?"
-msgstr ""
+msgstr "Open source et auto-hébergé ?"
 
 #: app/templates/landing.html:325
 #, python-format
@@ -1578,32 +1896,39 @@ msgid ""
 " model weights are loaded locally. Check the repository for licensing "
 "details."
 msgstr ""
+"Oui. Application, configuration tracker, modèles Docker dans le <a "
+"href=\"%(repo)s\" target=\"_blank\" rel=\"noopener noreferrer\">dépôt "
+"source</a>. Déployez sur votre infra ; poids locaux. Voir licence."
 
 #: app/templates/landing.html:335
 msgid "Give officers a clearer first pass."
-msgstr ""
+msgstr "Une première passe plus claire pour les officiers."
 
 #: app/templates/landing.html:335
 msgid "Keep a human in control."
-msgstr ""
+msgstr "Garder un humain aux commandes."
 
 #: app/templates/landing.html:336
 msgid ""
 "Deploy Crowd Counter on your own infrastructure, analyse authorized "
 "footage, and verify every reported count against the original."
 msgstr ""
+"Déployez Crowd Counter ; analysez images autorisées ; vérifiez chaque "
+"comptage contre l'original."
 
 #: app/templates/landing.html:343
 msgid "Read documentation"
-msgstr ""
+msgstr "Lire la documentation"
 
 #: app/templates/landing.html:345
 msgid "Open source · Self-hosted · No external inference · Human verification"
 msgstr ""
+"Open source · Auto-hébergé · Pas d'inférence externe · Vérification "
+"humaine"
 
 #: app/templates/legal.html:13
 msgid "What we store"
-msgstr ""
+msgstr "Ce que nous stockons"
 
 #: app/templates/legal.html:14
 msgid ""
@@ -1612,26 +1937,29 @@ msgid ""
 " and records the job metadata in your database: the original filename, "
 "the counting zone, status, progress, and the resulting counts."
 msgstr ""
+"Crowd Counter tourne sur votre infrastructure. Au téléversement, le "
+"fichier est stocké dans le répertoire uploads et les métadonnées en base "
+": nom original, zone, statut, progression, comptages."
 
 #: app/templates/legal.html:16
 msgid "Uploaded footage remains in your upload and result directories."
-msgstr ""
+msgstr "Les images téléversées restent dans uploads et results."
 
 #: app/templates/legal.html:17
 msgid "Account data is limited to the username and a hashed password."
-msgstr ""
+msgstr "Données de compte : nom d'utilisateur + mot de passe haché."
 
 #: app/templates/legal.html:18
 msgid "Job records link footage to the account that uploaded it."
-msgstr ""
+msgstr "Les travaux relient les images au compte qui les a téléversées."
 
 #: app/templates/legal.html:19
 msgid "No footage is sent to an external inference service."
-msgstr ""
+msgstr "Aucune image n'est envoyée à un service d'inférence externe."
 
 #: app/templates/legal.html:22
 msgid "How footage is processed"
-msgstr ""
+msgstr "Traitement des images"
 
 #: app/templates/legal.html:23
 msgid ""
@@ -1640,10 +1968,12 @@ msgid ""
 "annotated result video and JSON report back to your result directory. "
 "Processing happens in the same environment you deploy."
 msgstr ""
+"Worker Celery normalise en H.264, détecteur personnes + ByteTrack, vidéo "
+"annotée + JSON dans results. Traitement dans votre environnement."
 
 #: app/templates/legal.html:25
 msgid "Retention and removal"
-msgstr ""
+msgstr "Conservation et suppression"
 
 #: app/templates/legal.html:26
 msgid ""
@@ -1652,10 +1982,12 @@ msgid ""
 " together with the database record. Contact the operator of this instance"
 " to request removal."
 msgstr ""
+"Conservation contrôlée par l'opérateur. Supprimer un travail doit retirer"
+" fichiers + enregistrement. Contacter l'opérateur pour suppression."
 
 #: app/templates/legal.html:28 app/templates/legal.html:52
 msgid "Contact"
-msgstr ""
+msgstr "Contact"
 
 #: app/templates/legal.html:29
 #, python-format
@@ -1666,10 +1998,14 @@ msgid ""
 "rel=\"noopener noreferrer\">project repository</a>; do not include "
 "sensitive footage or personal data in public issues."
 msgstr ""
+"Questions à l'opérateur ou vos contacts records/confidentialité. "
+"Problèmes source dans le <a href=\"%(repo)s\" target=\"_blank\" "
+"rel=\"noopener noreferrer\">dépôt</a> ; pas d'images sensibles ni données"
+" personnelles dans les issues publiques."
 
 #: app/templates/legal.html:31
 msgid "Assistive, not authoritative"
-msgstr ""
+msgstr "D'aide, non contraignant"
 
 #: app/templates/legal.html:32
 msgid ""
@@ -1678,34 +2014,41 @@ msgid ""
 " footage. Counts are assistive and must be verified manually where the "
 "number is safety-critical or legally significant."
 msgstr ""
+"Estimations automatisées. Détection/suivi peuvent manquer, fusionner, mal"
+" compter dans scènes denses, masquées, basse qualité. Vérification "
+"manuelle où le chiffre est sécuritaire ou juridique."
 
 #: app/templates/legal.html:36
 msgid "Only upload footage you are authorized to access and process."
-msgstr ""
+msgstr "Téléverser seulement des images autorisées."
 
 #: app/templates/legal.html:37
 msgid ""
 "Follow applicable law, departmental policy, privacy and data-protection "
 "rules, retention, evidence, disclosure, and safety requirements."
 msgstr ""
+"Droit applicable, policy, confidentialité, protection des données, "
+"conservation, preuve, communication, sécurité."
 
 #: app/templates/legal.html:38
 msgid ""
 "Use counts only as assistive review aids with human verification; do not "
 "use the tool to infer identity, intent, guilt, or lawful compliance."
 msgstr ""
+"Comptages d'aide avec vérification humaine ; pas d'inférence d'identité, "
+"intention, culpabilité, conformité."
 
 #: app/templates/legal.html:39
 msgid "Do not use the tool for unlawful surveillance or profiling."
-msgstr ""
+msgstr "Pas pour surveillance ou profilage illicites."
 
 #: app/templates/legal.html:40
 msgid "Keep the deployment and its data under appropriate access control."
-msgstr ""
+msgstr "Contrôle d'accès adapté sur l'installation et ses données."
 
 #: app/templates/legal.html:43
 msgid "Your footage"
-msgstr ""
+msgstr "Vos images"
 
 #: app/templates/legal.html:44
 msgid ""
@@ -1713,10 +2056,13 @@ msgid ""
 "no licence over it beyond processing the job you requested. The operator "
 "of this deployment is responsible for storage, retention, and access."
 msgstr ""
+"Vous restez propriétaire. L'application ne revendique aucune licence au-"
+"delà du traitement demandé. L'opérateur répond de stockage, conservation,"
+" accès."
 
 #: app/templates/legal.html:46
 msgid "No warranty"
-msgstr ""
+msgstr "Sans garantie"
 
 #: app/templates/legal.html:47
 msgid ""
@@ -1724,16 +2070,21 @@ msgid ""
 " for a particular purpose. To the extent permitted by law, the authors "
 "are not liable for decisions made on the basis of automated counts."
 msgstr ""
+"Logiciel fourni tel quel, sans garantie d'exactitude ou d'adéquation. "
+"Dans les limites permises, les auteurs ne sont pas responsables des "
+"décisions basées sur les comptages."
 
 #: app/templates/legal.html:49
 msgid "Changes"
-msgstr ""
+msgstr "Modifications"
 
 #: app/templates/legal.html:50
 msgid ""
 "These terms may be updated as the application evolves. Continued use "
 "after an update constitutes acceptance of the revised terms."
 msgstr ""
+"Ces conditions peuvent être mises à jour. Usage après mise à jour vaut "
+"acceptation."
 
 #: app/templates/legal.html:53
 #, python-format
@@ -1743,6 +2094,9 @@ msgid ""
 "target=\"_blank\" rel=\"noopener noreferrer\">project repository</a>; do "
 "not include sensitive footage or personal data in public issues."
 msgstr ""
+"Questions à l'opérateur. Problèmes source dans le <a href=\"%(repo)s\" "
+"target=\"_blank\" rel=\"noopener noreferrer\">dépôt</a> ; pas d'images "
+"sensibles ni données personnelles publiques."
 
 #: app/templates/legal.html:57
 msgid ""
@@ -1750,127 +2104,135 @@ msgid ""
 " speaker; the English version of this page controls in case of "
 "discrepancy."
 msgstr ""
+"Traduction assistée par machine, non vérifiée par un locuteur natif ; la "
+"version anglaise fait foi en cas de divergence."
 
 #: app/templates/login.html:3
 msgid "Sign in to Crowd Counter to review authorized footage and people counts."
-msgstr ""
+msgstr "Connectez-vous pour revoir images autorisées et comptages."
 
 #: app/templates/login.html:8
 msgid "Welcome back."
-msgstr ""
+msgstr "Bienvenue."
 
 #: app/templates/login.html:9
 msgid ""
 "Sign in to upload authorized footage and review people counts in your "
 "workspace."
-msgstr ""
+msgstr "Connectez-vous pour téléverser et revoir dans votre espace."
 
 #: app/templates/login.html:12 app/templates/register.html:12
 msgid "Username"
-msgstr ""
+msgstr "Nom d'utilisateur"
 
 #: app/templates/login.html:13
 msgid "Enter your username"
-msgstr ""
+msgstr "Saisir votre nom d'utilisateur"
 
 #: app/templates/login.html:16 app/templates/register.html:16
 msgid "Password"
-msgstr ""
+msgstr "Mot de passe"
 
 #: app/templates/login.html:17
 msgid "Enter your password"
-msgstr ""
+msgstr "Saisir votre mot de passe"
 
 #: app/templates/login.html:24
 #, python-format
 msgid "No account? <a href=\"%(register_url)s\">Create one</a>"
-msgstr ""
+msgstr "Pas de compte ? <a href=\"%(register_url)s\">Créer un compte</a>"
 
 #: app/templates/login.html:28
 msgid "Built for clear, careful field review."
-msgstr ""
+msgstr "Conçu pour une revue claire et prudente sur le terrain."
 
 #: app/templates/login.html:30
 msgid "Upload common video formats."
-msgstr ""
+msgstr "Téléverser les formats vidéo courants."
 
 #: app/templates/login.html:31
 msgid "Mark the area you actually want to count."
-msgstr ""
+msgstr "Marquer la zone réellement à compter."
 
 #: app/templates/login.html:32
 msgid "Get assistive counts and annotated output."
-msgstr ""
+msgstr "Obtenir comptages d'aide et sortie annotée."
 
 #: app/templates/login.html:33
 msgid "Verify disputed counts against original footage."
-msgstr ""
+msgstr "Vérifier les chiffres contre l'original."
 
 #: app/templates/login.html:37
 msgid ""
 "The worker runs in your own environment. No third-party inference calls, "
 "no external upload step."
 msgstr ""
+"Worker dans votre environnement. Pas d'inférence tiers, pas d'upload "
+"externe."
 
 #: app/templates/register.html:3
 msgid ""
 "Create a Crowd Counter account for authorized video review, people "
 "counting, and annotated output."
-msgstr ""
+msgstr "Créer un compte Crowd Counter pour revue vidéo, comptage, sortie annotée."
 
 #: app/templates/register.html:8
 msgid "Create your review workspace."
-msgstr ""
+msgstr "Créer votre espace de revue."
 
 #: app/templates/register.html:9
 msgid ""
 "Create an account to analyse authorized footage, mark counting zones, and"
 " review output. Accounts are for use within your controlled deployment."
 msgstr ""
+"Créer un compte pour analyser, marquer zones, revoir. Comptes pour votre "
+"déploiement contrôlé."
 
 #: app/templates/register.html:13
 msgid "Choose a username"
-msgstr ""
+msgstr "Choisir un nom d'utilisateur"
 
 #: app/templates/register.html:17
 msgid "At least 6 characters"
-msgstr ""
+msgstr "Au moins 6 caractères"
 
 #: app/templates/register.html:20
 msgid "Confirm password"
-msgstr ""
+msgstr "Confirmer le mot de passe"
 
 #: app/templates/register.html:21
 msgid "Re-enter password"
-msgstr ""
+msgstr "Ressaisir le mot de passe"
 
 #: app/templates/register.html:28
 #, python-format
 msgid "Already have an account? <a href=\"%(login_url)s\">Sign in</a>"
-msgstr ""
+msgstr "Déjà un compte ? <a href=\"%(login_url)s\">Se connecter</a>"
 
 #: app/templates/register.html:34
 msgid "Count distinct tracked people inside a marked area."
-msgstr ""
+msgstr "Compter les personnes suivies distinctes dans une zone."
 
 #: app/templates/register.html:35
 msgid "Review temporary person-tracking IDs across frames."
-msgstr ""
+msgstr "Revoir les IDs temporaires entre frames."
 
 #: app/templates/register.html:36
 msgid "Check annotated video and JSON output against source."
-msgstr ""
+msgstr "Vérifier vidéo annotée + JSON contre la source."
 
 #: app/templates/register.html:37
 msgid "See peak concurrency as well as total unique tracked people."
-msgstr ""
+msgstr "Voir pic de concurrence et total de personnes suivies uniques."
 
 #: app/templates/register.html:40
 msgid "No external inference."
-msgstr ""
+msgstr "Pas d'inférence externe."
 
 #: app/templates/register.html:41
 msgid ""
 "The worker runs in your own environment; video is not sent to a third-"
 "party inference API. Human verification remains required."
 msgstr ""
+"Worker local ; vidéo non envoyée à une API tiers. Vérification humaine "
+"requise."

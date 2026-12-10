@@ -179,10 +179,10 @@ plural forms + headers); source msgids are English; `.po` files are committed, `
 built at image build / test time (`pybabel compile`, output `.mo` git-ignored); restart web +
 worker after recompiling.
 
-**Translation status.** **German (`de`) is a complete machine-assisted first-wave draft, not
-native-speaker- or domain-reviewed**; its legal/terms pages render a disclaimer and state that
-the English version controls in case of discrepancy. **Every other locale is scaffolded with
-English fallback** until a reviewed translation is added. **Do not ship `fuzzy` entries**;
+**Translation status.** **German (`de`), French (`fr`), Spanish (`es`) are complete machine-assisted first-wave
+drafts, not native-speaker- or domain-reviewed**; legal/terms pages render a disclaimer and
+state that the English version controls in case of discrepancy. **Every other locale is
+scaffolded with English fallback** until a reviewed translation is added. **Do not ship `fuzzy` entries**;
 preserve placeholders (`%(name)s`, `%(id)s`, `%(n)s`, `%(x)s`, `{n}`, `<a href="%(repo)s">`,
 `<code>`, `<strong>`; inside `{% trans %}` blocks, `{{ x }}` placeholders extract as `%(x)s`;
 `{n}` is only for JS messages substituted in JavaScript, e.g. `Area: {n} / 4 points placed.`), don't
