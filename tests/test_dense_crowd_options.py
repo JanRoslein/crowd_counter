@@ -28,17 +28,31 @@ def test_docker_compose_honors_model_selection_with_clean_checkout_fallback():
     ]:
         source = (ROOT / compose_file).read_text()
         hardcoded = "YOLO_MODEL_PATH: /app/weights/yolov8m.pt"
-        overridable = "YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/yolo11m.pt}"
+        overridable = "YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/visdrone-yolov8m.pt}"
         assert hardcoded not in source
+        assert "yolo11m" not in source
         assert overridable in source
 
 
-def test_optional_visdrone_yolov8m_downloader():
+def test_only_the_visdrone_checkpoint_is_available():
     from scripts.download_weights import WEIGHTS
 
+    assert set(WEIGHTS) == {"visdrone-yolov8m.pt"}  # COCO checkpoints removed on purpose
     url, minimum_size = WEIGHTS["visdrone-yolov8m.pt"]
     assert url == "https://huggingface.co/dronefreak/visdrone-yolov8m/resolve/main/best.pt"
     assert minimum_size > 0
+
+
+def test_config_defaults_target_the_visdrone_checkpoint():
+    src = (ROOT / "app/config.py").read_text()
+    for var, needle in [
+        ("YOLO_MODEL_PATH", "visdrone-yolov8m.pt"),
+        ("PERSON_CLASSES", '"0,1"'),
+        ("IMG_SIZE", '"1280"'),
+        ("MAX_DET", '"500"'),
+    ]:
+        line = next(l for l in src.splitlines() if var + " =" in l and "os.getenv" in l)
+        assert needle in line, f"{var} default does not contain {needle}"
 
 
 def test_aerial_crowd_test_video_and_source_are_committed():

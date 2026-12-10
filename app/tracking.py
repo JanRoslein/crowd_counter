@@ -177,7 +177,8 @@ def run_analysis(
     This is not an entry counter, identity matcher, or verified person count.
 
     imgsz: inference resolution; raise for tiny aerial/FPV subjects (e.g. 1280).
-    person_classes: class ids treated as person (COCO: [0]; VisDrone fine-tunes: [0, 1]).
+    person_classes: class ids treated as person; default [0, 1] matches the shipped
+    VisDrone checkpoint (pedestrian=0, people=1). Must match the checkpoint's class map.
     device: torch device string for ultralytics (None = auto-detect).
     half: FP16 inference (CUDA only; negligible accuracy loss for counting).
     max_det: maximum detections retained per frame before tracking.
@@ -227,7 +228,7 @@ def run_analysis(
             conf=conf,
             iou=iou,
             imgsz=imgsz,
-            classes=person_classes if person_classes is not None else [0],  # person
+            classes=person_classes if person_classes is not None else [0, 1],  # VisDrone pedestrian+people
             persist=True,
             verbose=False,
             device=device,
@@ -314,7 +315,7 @@ def run_analysis(
         "iou": iou,
         "imgsz": imgsz,
         "max_det": max_det,
-        "person_classes": person_classes if person_classes is not None else [0],
+        "person_classes": person_classes if person_classes is not None else [0, 1],
         "device": device or "auto",
         "half": bool(half),
     }

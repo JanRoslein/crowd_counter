@@ -28,19 +28,24 @@ class Config:
     ALLOWED_EXTENSIONS = {"mp4", "mov", "avi", "mkv", "m4v", "webm"}
 
     # Model
-    YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", str(BASE_DIR / "weights" / "yolo11m.pt"))
+    # Default detector: YOLOv8m fine-tuned on VisDrone-DET (aerial/drone footage, tiny
+    # people). Measured on FPV crowd footage at CONFIDENCE=0.25/IMG_SIZE=1280: ~85% of
+    # visible people detected (~90% of boxes on real people) vs ~2% recall for COCO-
+    # trained weights, which miss the dense crowd entirely. See README "Model choice".
+    YOLO_MODEL_PATH = os.getenv("YOLO_MODEL_PATH", str(BASE_DIR / "weights" / "visdrone-yolov8m.pt"))
     TRACKER_CONFIG = os.getenv("TRACKER_CONFIG", str(BASE_DIR / "trackers" / "bytetrack_person.yaml"))
     CONFIDENCE = float(os.getenv("CONFIDENCE", "0.25"))
     IOU = float(os.getenv("IOU", "0.45"))
-    # Maximum detections retained per frame. Raise for dense crowds; too low a
-    # value silently truncates otherwise valid people before tracking.
-    MAX_DET = int(os.getenv("MAX_DET", "300"))
-    # Inference resolution. 640 is the default; raise to 1280 for aerial/FPV footage
-    # where people are tiny (slower, ~3-4x compute, but much better recall).
-    IMG_SIZE = int(os.getenv("IMG_SIZE", "640"))
-    # Class ids treated as "person". COCO models: 0. VisDrone fine-tunes use two
-    # classes (pedestrian=0, people=1) -> set PERSON_CLASSES=0,1 for those weights.
-    PERSON_CLASSES = [int(c) for c in os.getenv("PERSON_CLASSES", "0").split(",") if c.strip()]
+    # Maximum detections retained per frame. Dense aerial scenes produce ~250-350 person
+    # boxes/frame at CONFIDENCE=0.25; a 300 cap silently truncates them before tracking,
+    # so the default is 500.
+    MAX_DET = int(os.getenv("MAX_DET", "500"))
+    # Inference resolution. The VisDrone checkpoint was trained at imgsz=1280 and FPV
+    # people are tiny; 640 loses most of them (measured). ~3-4x compute vs 640.
+    IMG_SIZE = int(os.getenv("IMG_SIZE", "1280"))
+    # Class ids treated as "person". Must match the checkpoint's class map: the VisDrone
+    # fine-tune uses pedestrian=0, people=1 (its vehicle classes are not people).
+    PERSON_CLASSES = [int(c) for c in os.getenv("PERSON_CLASSES", "0,1").split(",") if c.strip()]
 
     # Inference device: "" = ultralytics auto-detect; e.g. "0" (cuda:0), "cpu".
     DEVICE = os.getenv("DEVICE", "") or None

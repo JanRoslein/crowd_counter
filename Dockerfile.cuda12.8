@@ -38,8 +38,8 @@ RUN pip install -r /app/requirements.txt
 COPY . /app
 
 # Bake the model weights into the image. If weights/ already contains the
-# model this is a no-op; otherwise the official Ultralytics weights are
-# downloaded at build time so the worker never downloads them at runtime.
+# VisDrone fine-tune this is a no-op; otherwise it is downloaded at build time
+# so the worker never downloads weights at runtime.
 RUN python scripts/download_weights.py
 
 RUN mkdir -p /app/uploads /app/results /app/weights

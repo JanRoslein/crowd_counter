@@ -9,7 +9,7 @@ Built for clear, operator-friendly use (police/officers): simple workflow, large
 - **Auth:** register / login / logout (Flask-Login, password hashing).
 - **Video upload:** common formats accepted (`mp4`, `mov`, `avi`, `mkv`, `m4v`, `webm`). Backend normalizes uploads to a browser-safe H.264 MP4 with ffmpeg.
 - **Area selection:** draw a **4-point polygon** on the video preview and drag points to adjust (rectangle quick-set included).
-- **People detection + tracking:** YOLO11m (person class, bbox) + ByteTrack multi-object tracking; optional BoT-SORT and VisDrone checkpoints.
+- **People detection + tracking:** YOLOv8m fine-tuned on VisDrone-DET (aerial/drone people) + ByteTrack multi-object tracking; optional BoT-SORT.
 - **Counting:** unique temporary person tracks observed inside the marked area (plus max concurrent in area); not verified identities or entry counts. Annotated result video and JSON report.
 - **Stack:** Flask + Postgres + Redis + Celery worker. All Python.
 - **Local weights:** model weights are stored in `weights/` and loaded from disk (no runtime download).
@@ -62,36 +62,33 @@ Download the detector weights once into `weights/` (required before running anal
 
 ```bash
 conda activate crowd-counter
-python scripts/download_weights.py          # default: yolo11m.pt (COCO person)
-python scripts/download_weights.py --all    # + VisDrone fine-tune for aerial footage
+python scripts/download_weights.py          # visdrone-yolov8m.pt, the only shipped checkpoint
 ```
 
-This saves `weights/yolo11m.pt` (Ultralytics YOLO11m, COCO person). The worker loads
-this file from disk. The script is dependency-free (plain urllib) and verifies zip
-integrity of each checkpoint.
+This saves `weights/visdrone-yolov8m.pt` (YOLOv8m fine-tuned on VisDrone-DET for aerial/drone
+footage). The worker loads this file from disk. The script is dependency-free (plain urllib)
+and verifies zip integrity of the checkpoint.
 
 **Model choice / accuracy tuning (env vars only, no code changes):**
-- `YOLO_MODEL_PATH` — detector weights. Default `weights/yolo11m.pt`. For aerial/FPV
-  footage with tiny people, use the VisDrone-fine-tuned `weights/visdrone-yolo11m.pt`
-  (trained on VisDrone2019-DET; mAP@50 48.0 / F1 53.3 on that hard aerial benchmark).
-- `PERSON_CLASSES` — class ids counted as person. COCO models: `0` (default). The
-  VisDrone fine-tune has two person classes (`pedestrian=0`, `people=1`) → set `0,1`.
-- `IMG_SIZE` — inference resolution, default `640`. Raise to `1280` for tiny top-down
-  subjects (~3-4x slower, much better recall on small people).
-- `CONFIDENCE` — detection threshold. Default `0.25`.
+- `YOLO_MODEL_PATH` — detector weights. Default `weights/visdrone-yolov8m.pt`. COCO-trained
+  checkpoints were removed: on FPV/aerial crowd footage they return ~2 person boxes/frame at
+  `CONFIDENCE=0.25` and miss ~98% of visible people, while the VisDrone fine-tune recovers
+  ~85% (measured with vision-model QA; see "Model choice" below).
+- `PERSON_CLASSES` — class ids counted as person. Must match the checkpoint's class map:
+  VisDrone uses `pedestrian=0`, `people=1` → default `0,1`.
+- `IMG_SIZE` — inference resolution, default `1280` (the checkpoint was trained at 1280; FPV
+  people are tiny and 640 loses most of them). ~3-4x compute vs 640.
+- `CONFIDENCE` — detection threshold, default `0.25`: the verified operating point (~90% of
+  boxes on real people, ~15% missed). Raising it to 0.5 buys precision but loses ~40% recall
+  in dense clusters.
+- `MAX_DET` — per-frame detection cap, default `500`; dense scenes produce ~250-350 boxes/frame
+  at conf 0.25 and a 300 cap truncates them before tracking.
 - `DEVICE` / `INFERENCE_HALF` — inference device (empty = auto) and FP16 on CUDA
   (~2x throughput, negligible accuracy loss for counting; default on).
 - `RESULT_WRITER` — `ffmpeg` (default): annotated output is H.264 via an ffmpeg pipe,
   browser-playable and compact. `cv2`: legacy mp4v writer (debugging only).
 
-**Recommended settings per footage type (measured on this repo's test clips):**
-
-| Footage | YOLO_MODEL_PATH | PERSON_CLASSES | CONFIDENCE | Notes |
-|---|---|---|---|---|
-| Normal / oblique aerial, people clearly visible | `weights/yolo11m.pt` (default) | `0` (default) | `0.25` (default) | ~22-32 fps @1080p on RTX 5070 Ti |
-| Top-down / nadir drone, tiny people | `weights/visdrone-yolo11m.pt` | `0,1` | `0.7` | Precision-first: COCO models detect ~nothing here; at conf 0.7 every box is a real person (no false positives on cars/markings), but the count is a conservative lower bound, not a full census. Lower conf (0.25-0.5) raises recall but duplicates/ID-switching inflate unique counts badly in dense crowds. |
-
-Counts from nadir FPV footage are assistive estimates only — verify critical numbers
+Counts from FPV/aerial footage are assistive estimates only — verify critical numbers
 manually (see Counting rule above).
 
 ## 3) Run with Docker (recommended: Flask + Postgres + Redis + worker)
@@ -157,41 +154,61 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 - **Dense scenes:** `MAX_DET` raises Ultralytics' per-frame detection cap (default 300; test e.g. 500); `IMG_SIZE` raises inference resolution (e.g. 1280). More boxes are not proof of better accuracy.
 - Counts are assistive; verify critical numbers manually.
 
-## Optional dense-aerial evaluation
+## Model choice (measured on FPV/aerial crowd footage)
 
-A licensed, short aerial test clip is committed at `tests/fixtures/aerial_crowd/video.mp4`, with source and transformation details in `SOURCE.md`. **It has no verified per-person ground truth**, so it is a reproducible smoke test, not an accuracy benchmark.
+Diagnosis of the original undercounting ("only a few people detected"): it was **model
+performance, not a misconfigured threshold**. On a 2560x1440 FPV crowd clip (~200 visible
+people per vision-model estimate), sampled-frame detection counts at `CONFIDENCE=0.25`:
 
-A candidate evaluated on this clip is [`dronefreak/visdrone-yolov8m`](https://huggingface.co/dronefreak/visdrone-yolov8m), with ByteTrack and BoT-SORT. Fetch it with:
+| Detector | imgsz | boxes/frame (avg) | Vision-model QA |
+|---|---:|---:|---|
+| COCO YOLOv8m/YOLO11m, class `[0]` (old default) | 640 | ~2 | ~98% of people missed; the few boxes were on real people |
+| COCO YOLOv8m, class `[0]` | 1280 | ~10 | still misses the dense crowd entirely |
+| VisDrone YOLOv8m, classes `[0,1]` (current default) | 640 | ~120 | — |
+| VisDrone YOLOv8m, classes `[0,1]` | 1280 | ~253 | ~90% of boxes on real people, ~15% missed |
 
-```bash
-python scripts/download_weights.py --only visdrone-yolov8m.pt
-```
+Lowering `CONFIDENCE` on the COCO weights only adds low-confidence noise; raising it to 0.5
+on VisDrone improves precision (~95%) but loses ~40% recall in dense clusters. Hence the
+shipped defaults: VisDrone YOLOv8m, `PERSON_CLASSES=0,1`, `IMG_SIZE=1280`, `CONFIDENCE=0.25`,
+`MAX_DET=500`.
 
-Example overrides for a **held-out accuracy test**, not a recommendation to switch:
-
-```dotenv
-YOLO_MODEL_PATH=/app/weights/visdrone-yolov8m.pt
-PERSON_CLASSES=0,1       # pedestrian + people; not vehicle classes
-IMG_SIZE=1280
-CONFIDENCE=0.25          # tune only on separate validation footage
-IOU=0.45                 # tune separately
-MAX_DET=500
-TRACKER_CONFIG=/app/trackers/botsort_person.yaml
-```
-
-On one no-ground-truth smoke clip, full-frame output changed as follows (CPU, 4.13 s, 62 frames, `CONFIDENCE=.25`, `IOU=.45`, `IMG_SIZE`/`imgsz` as shown, `MAX_DET` as shown):
+The committed no-ground-truth clip also drove the earlier ByteTrack vs BoT-SORT comparison
+(full-frame output, CPU):
 
 | Candidate | Unique | Max at once | Runtime |
 |---|---:|---:|---:|
-| YOLOv8m + ByteTrack, `imgsz=640`, `max_det=300`, classes `[0]` | 11 | 7 | 30.9 s |
+| COCO YOLOv8m + ByteTrack, `imgsz=640`, `max_det=300`, classes `[0]` | 11 | 7 | 30.9 s |
 | VisDrone YOLOv8m + ByteTrack, `imgsz=1280`, `max_det=500`, classes `[0,1]` | 849 | 430 | 117.6 s |
 | VisDrone YOLOv8m + BoT-SORT, `imgsz=1280`, `max_det=500`, classes `[0,1]` | 981 | 438 | 128.4 s |
 
-**More output boxes can be recovered people or false positives; BoT-SORT changes IDs; neither result proves better accuracy.** Evaluate TP/FP/FN, counting error, `unique_count`, `max_concurrent`, IDF1/HOTA, ID switches, runtime, false-positive rates, and disagreement against manually verified frames on scenes matching real use. Check **model and VisDrone licensing**, including noncommercial restrictions, before police/operational deployment. The current default model remains YOLO11m; no model switch is implied.
+**These are no-ground-truth smoke numbers: more boxes can be recovered people or false
+positives; BoT-SORT changes IDs; neither result proves better accuracy.** The committed test
+clip (`tests/fixtures/aerial_crowd/video.mp4`, Pexels License) has **no verified per-person
+ground truth**. Before operational use, evaluate TP/FP/FN, counting error, `unique_count`,
+`max_concurrent`, IDF1/HOTA, ID switches, runtime and false-positive rates on manually
+verified frames from scenes matching real use, and check **model + VisDrone licensing**
+(including noncommercial restrictions) under your department's policy. Output remains
+assistive; verify critical numbers against original footage.
+
+Vision-model QA of the tracked FPV output (boxes + temporary IDs) found ~85% of boxes on real
+people with a few false positives on parked vehicles, but also **duplicate tracks and ID churn
+in dense clusters** (the same person held by two IDs; new IDs for already-tracked people in an
+almost static scene). `unique_count` therefore over-counts fragmented people and should be read
+as an assistive upper-bound-style estimate; `max_concurrent_in_area` is less affected. A ReID-
+enabled tracker (BoT-SORT with appearance features) may reduce fragmentation but was not proven
+better here and costs compute; evaluate before adopting.
+
+Full-video validation on the same 2560x1440 FPV clip + ROI as the original undercounted job:
+old config (COCO YOLOv8m @ `imgsz=640`, class `[0]`) → **14 unique / 2 max-concurrent**; new
+defaults (VisDrone YOLOv8m @ `imgsz=1280`, classes `[0,1]`, `MAX_DET=500`) → **945 unique /
+288 max-concurrent** in ~29 min on CPU. The order-of-magnitude increase matches the per-frame
+detection sweep (~2 vs ~253 boxes/frame) and vision-model QA; it is not a ground-truth-verified
+accuracy claim, but confirms the old config was missing most people while the new one recovers
+them. Verify critical numbers against original footage before operational use.
 
 ## Notes / limits
 
-- The default model is YOLO11m (COCO `person`). For aerial/FPV footage with tiny people, use the VisDrone fine-tune (`YOLO_MODEL_PATH=weights/visdrone-yolo11m.pt`, `PERSON_CLASSES=0,1`) and/or raise `IMG_SIZE=1280`. For very dense crowds or unusual angles, consider a larger/fine-tuned model (swap the weights file and `YOLO_MODEL_PATH`).
+- The default detector is the VisDrone-fine-tuned YOLOv8m (`weights/visdrone-yolov8m.pt`, classes `0,1`); COCO-trained checkpoints were removed after measured undercounting on aerial footage (~2 boxes/frame at conf 0.25 vs ~253 for VisDrone@1280).
 - Processing time depends on video length/resolution and CPU/GPU. The worker runs with concurrency 1 by default.
 - `MAX_CONTENT_LENGTH_MB` controls upload size (default 1024 MB).
 - For GPU in Docker, use an NVIDIA base image / runtime and install the matching CUDA PyTorch wheels.

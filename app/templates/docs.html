@@ -97,12 +97,13 @@
       <h2>How tracking works</h2>
       <ol>
         <li>
-          <strong>Person detection.</strong> An Ultralytics-compatible YOLO detector scans each frame. Model weights
-          are loaded from disk; <code>YOLO_MODEL_PATH</code> selects the checkpoint. Person-class IDs are filtered
-          with <code>PERSON_CLASSES</code> (COCO person is class <code>0</code>; suitable fine-tunes can use
-          additional classes). <code>CONFIDENCE</code> sets the detector confidence threshold, <code>IOU</code>
-          sets inference IoU, and <code>IMG_SIZE</code> controls inference size. A detection is a temporary person
-          bounding box, not a verified name or identity.
+          <strong>Person detection.</strong> An Ultralytics-compatible YOLO detector scans each frame. The shipped
+          default checkpoint is YOLOv8m fine-tuned on VisDrone-DET for aerial/drone footage; weights are loaded from
+          disk and <code>YOLO_MODEL_PATH</code> selects the checkpoint. Person-class IDs are filtered with
+          <code>PERSON_CLASSES</code> and must match the checkpoint's class map (VisDrone: pedestrian=<code>0</code>,
+          people=<code>1</code>). <code>CONFIDENCE</code> sets the detector confidence threshold, <code>IOU</code>
+          sets inference IoU, and <code>IMG_SIZE</code> controls inference size (default 1280 for tiny FPV people).
+          A detection is a temporary person bounding box, not a verified name or identity.
         </li>
         <li>
           <strong>Temporary IDs.</strong> ByteTrack associates current detections with existing tracks and assigns
@@ -117,8 +118,10 @@
           <strong>Continuity and failure.</strong> If association succeeds, the person can keep their temporary ID;
           short gaps may be bridged. If the person leaves tracking range, is occluded, is missed, or cannot be
           re-associated, a track can end; returning people can receive a new ID. Tracks can also split or merge.
-          IDs are scoped to this analysis, are not face recognition or person re-identification, and are not
-          correlated across jobs. No separate real-world identity is inferred.
+          QA of tracked aerial footage showed duplicate tracks and ID churn in dense clusters — one person held by
+          two IDs at once, or new IDs for already-tracked people — so <code>unique_count</code> can over-count
+          fragmented people; treat counts as assistive. IDs are scoped to this analysis, are not face recognition
+          or person re-identification, and are not correlated across jobs. No separate real-world identity is inferred.
         </li>
         <li>
           <strong>Center test.</strong> For each box, Crowd Counter uses the pixel-space center
