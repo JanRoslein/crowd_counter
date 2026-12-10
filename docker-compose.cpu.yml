@@ -35,7 +35,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/0
-      YOLO_MODEL_PATH: /app/weights/yolov8m.pt
+      YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/yolo11m.pt}
+      MAX_DET: ${MAX_DET:-300}
     volumes:
       - ./uploads:/app/uploads
       - ./results:/app/results
@@ -59,7 +60,8 @@ services:
       REDIS_URL: redis://redis:6379/0
       CELERY_BROKER_URL: redis://redis:6379/0
       CELERY_RESULT_BACKEND: redis://redis:6379/0
-      YOLO_MODEL_PATH: /app/weights/yolov8m.pt
+      YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/yolo11m.pt}
+      MAX_DET: ${MAX_DET:-300}
     volumes:
       - ./uploads:/app/uploads
       - ./results:/app/results

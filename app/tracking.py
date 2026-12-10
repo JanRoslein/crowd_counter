@@ -166,16 +166,21 @@ def run_analysis(
     progress_cb: Optional[Callable[[int], None]] = None,
     device: Optional[str] = None,
     half: bool = False,
+    max_det: int = 300,
 ) -> AnalysisResult:
     """
-    Run person detection+tracking and count unique people entering the ROI.
+    Run person detection+tracking and count distinct tracked people in the ROI.
     ROI is a polygon of 4 normalized points (x,y in [0,1]).
-    Counting rule: a track is counted once when its bbox center enters the ROI.
+    Counting rule: ``unique_count`` counts distinct temporary track IDs whose
+    bbox center has been inside the ROI in at least one processed frame;
+    ``max_concurrent_in_area`` is peak valid tracked people inside in one frame.
+    This is not an entry counter, identity matcher, or verified person count.
 
     imgsz: inference resolution; raise for tiny aerial/FPV subjects (e.g. 1280).
     person_classes: class ids treated as person (COCO: [0]; VisDrone fine-tunes: [0, 1]).
     device: torch device string for ultralytics (None = auto-detect).
     half: FP16 inference (CUDA only; negligible accuracy loss for counting).
+    max_det: maximum detections retained per frame before tracking.
     """
     model_path_p = Path(model_path)
     if not model_path_p.exists():
@@ -227,6 +232,7 @@ def run_analysis(
             verbose=False,
             device=device,
             half=half,
+            max_det=max_det,
         )
 
         for result in results:
@@ -307,6 +313,7 @@ def run_analysis(
         "confidence": conf,
         "iou": iou,
         "imgsz": imgsz,
+        "max_det": max_det,
         "person_classes": person_classes if person_classes is not None else [0],
         "device": device or "auto",
         "half": bool(half),

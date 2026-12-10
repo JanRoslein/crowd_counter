@@ -32,6 +32,9 @@ class Config:
     TRACKER_CONFIG = os.getenv("TRACKER_CONFIG", str(BASE_DIR / "trackers" / "bytetrack_person.yaml"))
     CONFIDENCE = float(os.getenv("CONFIDENCE", "0.25"))
     IOU = float(os.getenv("IOU", "0.45"))
+    # Maximum detections retained per frame. Raise for dense crowds; too low a
+    # value silently truncates otherwise valid people before tracking.
+    MAX_DET = int(os.getenv("MAX_DET", "300"))
     # Inference resolution. 640 is the default; raise to 1280 for aerial/FPV footage
     # where people are tiny (slower, ~3-4x compute, but much better recall).
     IMG_SIZE = int(os.getenv("IMG_SIZE", "640"))

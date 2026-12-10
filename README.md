@@ -1,6 +1,6 @@
 # Crowd Counter (FPV Drone Footage)
 
-A Python/Flask web app for counting and tracking people in FPV drone video. Upload a video, mark a 4-point counting area, and the system detects and tracks people (YOLOv8 + ByteTrack) and reports how many unique people entered the area.
+A Python/Flask web app for counting and tracking people in FPV drone video. Upload a video, mark a 4-point counting area, and the system detects and tracks people (YOLO + ByteTrack; optional BoT-SORT) and reports which unique temporary person tracks were observed inside the area.
 
 Built for clear, operator-friendly use (police/officers): simple workflow, large controls, and an annotated result video.
 
@@ -9,8 +9,8 @@ Built for clear, operator-friendly use (police/officers): simple workflow, large
 - **Auth:** register / login / logout (Flask-Login, password hashing).
 - **Video upload:** common formats accepted (`mp4`, `mov`, `avi`, `mkv`, `m4v`, `webm`). Backend normalizes uploads to a browser-safe H.264 MP4 with ffmpeg.
 - **Area selection:** draw a **4-point polygon** on the video preview and drag points to adjust (rectangle quick-set included).
-- **People detection + tracking:** YOLO11m (person class, bbox) + ByteTrack multi-object tracking.
-- **Counting:** unique people whose track enters the marked area (plus max concurrent in area). Annotated result video and JSON report.
+- **People detection + tracking:** YOLO11m (person class, bbox) + ByteTrack multi-object tracking; optional BoT-SORT and VisDrone checkpoints.
+- **Counting:** unique temporary person tracks observed inside the marked area (plus max concurrent in area); not verified identities or entry counts. Annotated result video and JSON report.
 - **Stack:** Flask + Postgres + Redis + Celery worker. All Python.
 - **Local weights:** model weights are stored in `weights/` and loaded from disk (no runtime download).
 
@@ -24,7 +24,7 @@ app/
   routes.py          # login/register/upload/job routes
   tasks.py           # Celery task (normalize + analyze)
   video.py           # ffmpeg normalize/probe
-  tracking.py        # YOLOv8 + ByteTrack + ROI counting
+  tracking.py        # person detection + ByteTrack/BoT-SORT + ROI counting
   templates/         # Jinja UI
   static/            # CSS/JS (ROI canvas + polling)
 scripts/download_weights.py
@@ -149,11 +149,45 @@ celery -A app.tasks.celery worker --loglevel=info --concurrency=1
 
 ## Counting rule
 
-- **Unique in area:** a person track is counted once when its center point enters the marked polygon (first entry). This avoids double-counting the same person. Only people whose tracked center point falls inside the marked area count; people outside the selected area are ignored (they are still shown in the annotated video in grey).
-- **Max in area at once:** peak number of tracked people inside the area in a single frame.
+- **Unique in area:** number of distinct temporary track IDs whose bounding-box center has been inside the marked polygon in at least one processed frame. Once inside, an ID remains counted for that job; leaving and re-entering does not add another count. It is **not** an entry count, verified identity, or count across jobs. People outside the selected area are ignored for counting (they are still shown in annotated output in grey); inside boxes without a temporary ID do not contribute.
+- **Max in area at once:** peak number of valid tracked people inside the area in any single processed frame.
 - **Area selection:** any 4-point polygon (not just a rectangle); points are normalized to the video frame, so ROI works at any resolution.
-- **Tracker:** ByteTrack with a shipped person-tuned config `trackers/bytetrack_person.yaml`. Stock Ultralytics `bytetrack.yaml` ships `track_high_thresh=0.5` / `new_track_thresh=0.6`, which can silently drop lower-confidence person detections (common in FPV/aerial footage) before any track is created; the shipped config lowers thresholds (`track_high_thresh=0.25`, `new_track_thresh=0.3`, `track_low_thresh=0.1`, `track_buffer=60`, `fuse_score=false`) to match `CONFIDENCE=0.25`. Override with `TRACKER_CONFIG` (e.g. `bytetrack.yaml`, `botsort.yaml`, or a custom YAML path).
+- **Tracker:** ByteTrack is the default, with shipped person-tuned `trackers/bytetrack_person.yaml`. Its thresholds (`track_high_thresh=0.25`, `new_track_thresh=0.3`, `track_low_thresh=0.1`, `track_buffer=60`, `fuse_score=false`) are lower than stock Ultralytics defaults for lower-confidence aerial people. `CONFIDENCE=0.25`. Override `TRACKER_CONFIG`.
+- **Optional BoT-SORT:** shipped `trackers/botsort_person.yaml`, camera-motion compensation, no appearance ReID in the first comparison. Set `TRACKER_CONFIG=trackers/botsort_person.yaml` (Docker: `/app/trackers/botsort_person.yaml`); evaluate IDF1/HOTA, ID switches, false positives, runtime, and counting error before adopting it.
+- **Dense scenes:** `MAX_DET` raises Ultralytics' per-frame detection cap (default 300; test e.g. 500); `IMG_SIZE` raises inference resolution (e.g. 1280). More boxes are not proof of better accuracy.
 - Counts are assistive; verify critical numbers manually.
+
+## Optional dense-aerial evaluation
+
+A licensed, short aerial test clip is committed at `tests/fixtures/aerial_crowd/video.mp4`, with source and transformation details in `SOURCE.md`. **It has no verified per-person ground truth**, so it is a reproducible smoke test, not an accuracy benchmark.
+
+A candidate evaluated on this clip is [`dronefreak/visdrone-yolov8m`](https://huggingface.co/dronefreak/visdrone-yolov8m), with ByteTrack and BoT-SORT. Fetch it with:
+
+```bash
+python scripts/download_weights.py --only visdrone-yolov8m.pt
+```
+
+Example overrides for a **held-out accuracy test**, not a recommendation to switch:
+
+```dotenv
+YOLO_MODEL_PATH=/app/weights/visdrone-yolov8m.pt
+PERSON_CLASSES=0,1       # pedestrian + people; not vehicle classes
+IMG_SIZE=1280
+CONFIDENCE=0.25          # tune only on separate validation footage
+IOU=0.45                 # tune separately
+MAX_DET=500
+TRACKER_CONFIG=/app/trackers/botsort_person.yaml
+```
+
+On one no-ground-truth smoke clip, full-frame output changed as follows (CPU, 4.13 s, 62 frames, `CONFIDENCE=.25`, `IOU=.45`, `IMG_SIZE`/`imgsz` as shown, `MAX_DET` as shown):
+
+| Candidate | Unique | Max at once | Runtime |
+|---|---:|---:|---:|
+| YOLOv8m + ByteTrack, `imgsz=640`, `max_det=300`, classes `[0]` | 11 | 7 | 30.9 s |
+| VisDrone YOLOv8m + ByteTrack, `imgsz=1280`, `max_det=500`, classes `[0,1]` | 849 | 430 | 117.6 s |
+| VisDrone YOLOv8m + BoT-SORT, `imgsz=1280`, `max_det=500`, classes `[0,1]` | 981 | 438 | 128.4 s |
+
+**More output boxes can be recovered people or false positives; BoT-SORT changes IDs; neither result proves better accuracy.** Evaluate TP/FP/FN, counting error, `unique_count`, `max_concurrent`, IDF1/HOTA, ID switches, runtime, false-positive rates, and disagreement against manually verified frames on scenes matching real use. Check **model and VisDrone licensing**, including noncommercial restrictions, before police/operational deployment. The current default model remains YOLO11m; no model switch is implied.
 
 ## Notes / limits
 

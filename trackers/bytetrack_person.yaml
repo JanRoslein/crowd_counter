@@ -3,7 +3,7 @@
 # which silently drop lower-confidence person detections (common for small/aerial people)
 # before any track is created. Lower thresholds match the app's CONFIDENCE (default 0.25)
 # so detections reach the tracker; a longer buffer keeps IDs across short occlusions
-# and rapid camera motion. Counting still requires tracks whose bbox center enters the ROI.
+# and rapid camera motion. Counting still requires tracks whose bbox center is inside the ROI.
 tracker_type: bytetrack # tracker type, ['botsort', 'bytetrack']
 track_high_thresh: 0.25 # threshold for the first association
 track_low_thresh: 0.1 # threshold for the second association

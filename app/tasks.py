@@ -109,6 +109,7 @@ def process_video_job(job_id: int) -> None:
                 progress_cb=on_progress,
                 device=app.config.get("DEVICE"),
                 half=bool(app.config.get("INFERENCE_HALF")),
+                max_det=int(app.config.get("MAX_DET", 300)),
             )
 
             job.result_video_filename = output_video_name

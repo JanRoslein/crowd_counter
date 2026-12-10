@@ -1,0 +1,18 @@
+# BoT-SORT for dense aerial person tracking. Appearance ReID is off unless
+# evaluation shows that clothing/appearance disambiguation helps on target data.
+tracker_type: botsort
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.3
+track_buffer: 60
+match_thresh: 0.8
+fuse_score: false
+
+# Camera-motion compensation for moving-drone footage.
+gmc_method: sparseOptFlow
+
+# Optional appearance matching. Keep false for the first comparison; test it
+# separately with IDF1/HOTA and watch dense-crowd confusion + runtime.
+proximity_thresh: 0.5
+appearance_thresh: 0.25
+with_reid: false

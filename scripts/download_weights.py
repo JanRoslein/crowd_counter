@@ -17,6 +17,11 @@ Available weights:
                          tiny objects). Classes: pedestrian=0, people=1 -> set
                          PERSON_CLASSES=0,1 when using it. ~40 MB, AGPL-3.0.
                          Source: huggingface.co/dronefreak/visdrone-yolo11m (best.pt)
+    visdrone-yolov8m.pt  YOLOv8m fine-tuned on VisDrone-DET (aerial/drone footage,
+                         tiny objects; trained at imgsz=1280). Classes:
+                         pedestrian=0, people=1 -> PERSON_CLASSES=0,1.
+                         Source: huggingface.co/dronefreak/visdrone-yolov8m (best.pt)
+                         Check model + VisDrone licensing before operational use.
 """
 import argparse
 import sys
@@ -29,11 +34,13 @@ WEIGHTS_DIR = ROOT / "weights"
 
 ULTRALYTICS_ASSETS = "https://github.com/ultralytics/assets/releases/download/v8.3.0"
 HF_VISDRONE = "https://huggingface.co/dronefreak/visdrone-yolo11m/resolve/main/best.pt"
+HF_VISDRONE_YOLOV8M = "https://huggingface.co/dronefreak/visdrone-yolov8m/resolve/main/best.pt"
 
 # name -> (url, min_size_bytes)
 WEIGHTS = {
     "yolo11m.pt": (f"{ULTRALYTICS_ASSETS}/yolo11m.pt", 30_000_000),
     "visdrone-yolo11m.pt": (HF_VISDRONE, 30_000_000),
+    "visdrone-yolov8m.pt": (HF_VISDRONE_YOLOV8M, 30_000_000),
 }
 
 DEFAULT_WEIGHTS = ["yolo11m.pt"]
@@ -85,11 +92,18 @@ def download(name: str, force: bool = False) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--all", action="store_true", help="also fetch the VisDrone fine-tune")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--all", action="store_true", help="fetch every available checkpoint")
+    selection.add_argument("--only", choices=sorted(WEIGHTS), help="fetch only this checkpoint")
     parser.add_argument("--force", action="store_true", help="re-download even if present")
     args = parser.parse_args()
 
-    names = list(WEIGHTS) if args.all else DEFAULT_WEIGHTS
+    if args.only:
+        names = [args.only]
+    elif args.all:
+        names = list(WEIGHTS)
+    else:
+        names = DEFAULT_WEIGHTS
     rc = 0
     for name in names:
         rc |= download(name, force=args.force)

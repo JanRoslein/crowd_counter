@@ -163,7 +163,7 @@
         <li><code>frame_count</code>, <code>duration_seconds</code>, <code>fps</code>: processed/video timing information.</li>
         <li><code>roi_points_norm</code>: your four normalized zone points.</li>
         <li><code>samples</code>: periodic samples with <code>frame</code>, cumulative <code>unique_in_area</code>, and current <code>in_area_now</code>; samples are recorded every 10 frames (and at the final frame when total frames are known), not a complete per-frame log.</li>
-        <li><code>model_path</code>, <code>tracker</code>, <code>confidence</code>, <code>iou</code>, <code>imgsz</code>, <code>person_classes</code>, <code>device</code>, and <code>half</code>: model and inference settings retained for review.</li>
+        <li><code>model_path</code>, <code>tracker</code>, <code>confidence</code>, <code>iou</code>, <code>imgsz</code>, <code>max_det</code>, <code>person_classes</code>, <code>device</code>, and <code>half</code>: model and inference settings retained for review.</li>
       </ul>
       <p>
         The job page and dashboard show the stored headline counts, frame count, duration, progress, source filename,
@@ -228,7 +228,7 @@
         Relevant operator settings include <code>SECRET_KEY</code>, <code>DATABASE_URL</code>, Redis/Celery URLs,
         <code>UPLOAD_DIR</code>, <code>RESULT_DIR</code>, <code>MAX_CONTENT_LENGTH_MB</code>,
         <code>YOLO_MODEL_PATH</code>, <code>TRACKER_CONFIG</code>, <code>CONFIDENCE</code>, <code>IOU</code>,
-        <code>IMG_SIZE</code>, <code>PERSON_CLASSES</code>, <code>DEVICE</code>, and <code>RETENTION_DAYS</code>.
+        <code>IMG_SIZE</code>, <code>MAX_DET</code>, <code>PERSON_CLASSES</code>, <code>DEVICE</code>, and <code>RETENTION_DAYS</code>.
         Put the app behind HTTPS and an appropriate reverse proxy/access-control layer in production. Accounts
         scope jobs to users; they are not a substitute for departmental access management.
       </p>
