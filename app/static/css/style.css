@@ -342,6 +342,16 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
   box-shadow: var(--shadow-soft);
 }
 .btn-ghost:hover { background: var(--color-surface-2); border-color: var(--color-border-strong); }
+.btn-danger {
+  background: transparent;
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+  box-shadow: var(--shadow-soft);
+}
+.btn-danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  border-color: var(--color-danger);
+}
 .btn-inverse { background: var(--color-on-primary); color: var(--color-primary); box-shadow: var(--shadow-soft); }
 .btn-inverse:hover { background: color-mix(in srgb, var(--color-on-primary) 88%, var(--color-primary)); }
 .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.42); }

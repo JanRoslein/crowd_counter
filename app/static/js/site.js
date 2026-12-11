@@ -71,6 +71,43 @@
   }
 
   /* ----------------------------------------------------------------------
+     Scroll restoration for POST forms marked data-preserve-scroll
+     (keeps list actions like Remove from jumping back to the page top)
+     ---------------------------------------------------------------------- */
+  var scrollRestoreKey = 'cc-scroll-restore';
+
+  function currentUrl() {
+    return window.location.pathname + window.location.search;
+  }
+
+  document.querySelectorAll('form[data-preserve-scroll]').forEach(function (form) {
+    form.addEventListener('submit', function () {
+      try {
+        var nextInput = form.querySelector('input[name="next"]');
+        var returnTo = nextInput && nextInput.value ? nextInput.value : currentUrl();
+        window.sessionStorage.setItem(scrollRestoreKey, JSON.stringify({
+          returnTo: String(returnTo).split('#')[0],
+          scrollY: window.scrollY || window.pageYOffset || 0
+        }));
+      } catch (e) {}
+    });
+  });
+
+  try {
+    var pendingScrollRaw = window.sessionStorage.getItem(scrollRestoreKey);
+    if (pendingScrollRaw) {
+      window.sessionStorage.removeItem(scrollRestoreKey);
+      var pendingScroll = JSON.parse(pendingScrollRaw);
+      var targetUrl = String(pendingScroll.returnTo || currentUrl()).split('#')[0];
+      if (targetUrl === currentUrl()) {
+        var restoreY = Number(pendingScroll.scrollY) || 0;
+        window.requestAnimationFrame(function () { window.scrollTo(0, restoreY); });
+        window.addEventListener('load', function () { window.scrollTo(0, restoreY); }, { once: true });
+      }
+    }
+  } catch (e) {}
+
+  /* ----------------------------------------------------------------------
      Scroll reveal
      ---------------------------------------------------------------------- */
   var revealTargets = document.querySelectorAll('.reveal');

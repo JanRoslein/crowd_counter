@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-10 16:50+0100\n"
+"POT-Creation-Date: 2026-12-11 07:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -62,100 +62,105 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
-#: app/routes.py:47
+#: app/routes.py:48
 msgid "ROI data is not valid JSON."
 msgstr ""
 
-#: app/routes.py:49
+#: app/routes.py:50
 msgid "ROI must contain exactly 4 points."
 msgstr ""
 
-#: app/routes.py:53
+#: app/routes.py:54
 msgid "Each ROI point must have x and y."
 msgstr ""
 
-#: app/routes.py:57
+#: app/routes.py:58
 msgid "ROI coordinates must be between 0 and 1."
 msgstr ""
 
-#: app/routes.py:65
+#: app/routes.py:66
 msgid "ROI area is too small or points are collinear."
 msgstr ""
 
-#: app/routes.py:84
+#: app/routes.py:85
 msgid "Username must be at least 3 characters."
 msgstr ""
 
-#: app/routes.py:86
+#: app/routes.py:87
 msgid "Password must be at least 6 characters."
 msgstr ""
 
-#: app/routes.py:88
+#: app/routes.py:89
 msgid "Passwords do not match."
 msgstr ""
 
-#: app/routes.py:90
+#: app/routes.py:91
 msgid "That username is already taken."
 msgstr ""
 
-#: app/routes.py:97
+#: app/routes.py:98
 msgid "Account created. Welcome."
 msgstr ""
 
-#: app/routes.py:114
+#: app/routes.py:115
 msgid "Invalid username or password."
 msgstr ""
 
-#: app/routes.py:135
+#: app/routes.py:136
 msgid "Signed out."
 msgstr ""
 
-#: app/routes.py:204
+#: app/routes.py:205
 msgid "Please choose a video file."
 msgstr ""
 
-#: app/routes.py:207
+#: app/routes.py:208
 msgid ""
 "Unsupported file type. Please upload a common video format "
 "(mp4/mov/avi/mkv/webm)."
 msgstr ""
 
-#: app/routes.py:237
+#: app/routes.py:238
 msgid "Video uploaded. Analysis has started."
 msgstr ""
 
-#: app/routes.py:308
+#: app/routes.py:269
+#, python-format
+msgid "Removed %(name)s and its analysis result."
+msgstr ""
+
+#: app/routes.py:333
 msgid "Privacy policy"
 msgstr ""
 
-#: app/routes.py:309 app/templates/base.html:296 app/templates/base.html:306
+#: app/routes.py:334 app/templates/base.html:296 app/templates/base.html:306
 msgid "Privacy"
 msgstr ""
 
-#: app/routes.py:310
+#: app/routes.py:335
 msgid "Your footage stays yours."
 msgstr ""
 
-#: app/routes.py:312
+#: app/routes.py:337
 msgid ""
 "Crowd Counter is designed for sensitive field footage. This page explains"
 " what the application stores, where it is processed, and how to remove "
 "it."
 msgstr ""
 
-#: app/routes.py:323
+#: app/routes.py:348
 msgid "Terms of use"
 msgstr ""
 
-#: app/routes.py:324 app/templates/base.html:297 app/templates/base.html:307
+#: app/routes.py:349 app/templates/base.html:297 app/templates/base.html:307
 msgid "Terms"
 msgstr ""
 
-#: app/routes.py:325
+#: app/routes.py:350
 msgid "Careful tooling, clear expectations."
 msgstr ""
 
-#: app/routes.py:327
+#: app/routes.py:352
 msgid ""
 "Crowd Counter is an assistive analysis tool. These terms describe "
 "acceptable use, ownership of uploaded footage, and the limits of "
@@ -215,7 +220,7 @@ msgid "How it works"
 msgstr ""
 
 #: app/templates/base.html:136 app/templates/base.html:199
-#: app/templates/base.html:284
+#: app/templates/base.html:284 app/templates/docs.html:25
 msgid "Responsible use"
 msgstr ""
 
@@ -306,23 +311,27 @@ msgstr ""
 msgid "Operate"
 msgstr ""
 
-#: app/templates/base.html:276 app/templates/docs.html:31
+#: app/templates/base.html:276 app/templates/docs.html:19
+#: app/templates/docs.html:31
 msgid "Overview"
 msgstr ""
 
-#: app/templates/base.html:277 app/templates/docs.html:97
+#: app/templates/base.html:277 app/templates/docs.html:22
+#: app/templates/docs.html:97
 msgid "How tracking works"
 msgstr ""
 
-#: app/templates/base.html:278 app/templates/docs.html:138
+#: app/templates/base.html:278 app/templates/docs.html:23
+#: app/templates/docs.html:138
 msgid "How counting works"
 msgstr ""
 
-#: app/templates/base.html:279 app/templates/docs.html:178
+#: app/templates/base.html:279 app/templates/docs.html:24
+#: app/templates/docs.html:178
 msgid "Review output"
 msgstr ""
 
-#: app/templates/base.html:280
+#: app/templates/base.html:280 app/templates/docs.html:26
 msgid "Self-hosting"
 msgstr ""
 
@@ -443,6 +452,14 @@ msgstr ""
 msgid "On this page"
 msgstr ""
 
+#: app/templates/docs.html:20 app/templates/docs.html:47
+msgid "Analysis workflow"
+msgstr ""
+
+#: app/templates/docs.html:21
+msgid "Footage and counting zone"
+msgstr ""
+
 #: app/templates/docs.html:33
 msgid ""
 "Upload a video, mark a four-point counting area on a preview frame, and "
@@ -464,10 +481,6 @@ msgid ""
 "violations, or incidents. Frames that are\n"
 "        missed, people who cannot be seen, tracking errors, and an "
 "incorrectly placed zone can change the result."
-msgstr ""
-
-#: app/templates/docs.html:47
-msgid "Analysis workflow"
 msgstr ""
 
 #: app/templates/docs.html:50
@@ -645,8 +658,8 @@ msgid ""
 "          and running totals."
 msgstr ""
 
-#: app/templates/docs.html:139 app/templates/job.html:33
-#: app/templates/landing.html:179
+#: app/templates/docs.html:139 app/templates/index.html:122
+#: app/templates/job.html:40 app/templates/landing.html:179
 msgid "Unique in area"
 msgstr ""
 
@@ -689,7 +702,7 @@ msgid ""
 " does not contribute."
 msgstr ""
 
-#: app/templates/docs.html:152 app/templates/job.html:37
+#: app/templates/docs.html:152 app/templates/job.html:44
 #: app/templates/landing.html:180
 msgid "Max in area at once"
 msgstr ""
@@ -1110,32 +1123,60 @@ msgid_plural "Your latest uploads"
 msgstr[0] ""
 msgstr[1] ""
 
+#: app/templates/index.html:119
+msgid "ID"
+msgstr ""
+
+#: app/templates/index.html:120
+msgid "File"
+msgstr ""
+
+#: app/templates/index.html:121
+msgid "Status"
+msgstr ""
+
+#: app/templates/index.html:123
+msgid "Created"
+msgstr ""
+
 #: app/templates/index.html:124
 msgid "Actions"
 msgstr ""
 
-#: app/templates/index.html:135
+#: app/templates/index.html:137
 msgid "Open"
 msgstr ""
 
-#: app/templates/index.html:143
+#: app/templates/index.html:139 app/templates/job.html:21
+msgid "Remove this video and its analysis results? This cannot be undone."
+msgstr ""
+
+#: app/templates/index.html:141
+msgid "Remove this video and its analysis results."
+msgstr ""
+
+#: app/templates/index.html:142
+msgid "Remove"
+msgstr ""
+
+#: app/templates/index.html:154
 msgid "No analyses yet."
 msgstr ""
 
-#: app/templates/index.html:144
+#: app/templates/index.html:155
 msgid "Upload a video above to create your first counting job."
 msgstr ""
 
-#: app/templates/index.html:150
+#: app/templates/index.html:161
 msgid "Newer"
 msgstr ""
 
-#: app/templates/index.html:152
+#: app/templates/index.html:163
 #, python-format
 msgid "Page %(page)s of %(pages)s"
 msgstr ""
 
-#: app/templates/index.html:154
+#: app/templates/index.html:165
 msgid "Older"
 msgstr ""
 
@@ -1160,72 +1201,76 @@ msgstr ""
 msgid "File: <strong>%(name)s</strong>"
 msgstr ""
 
-#: app/templates/job.html:26
+#: app/templates/job.html:24
+msgid "Remove video + results"
+msgstr ""
+
+#: app/templates/job.html:33
 msgid "Result"
 msgstr ""
 
-#: app/templates/job.html:27
+#: app/templates/job.html:34
 msgid "Updated automatically"
 msgstr ""
 
-#: app/templates/job.html:41
+#: app/templates/job.html:48
 msgid "Frames processed"
 msgstr ""
 
-#: app/templates/job.html:45
+#: app/templates/job.html:52
 msgid "Video duration"
 msgstr ""
 
-#: app/templates/job.html:51
+#: app/templates/job.html:58
 msgid "Processing…"
 msgstr ""
 
-#: app/templates/job.html:54
+#: app/templates/job.html:61
 msgid "Analysis progress"
 msgstr ""
 
-#: app/templates/job.html:57
+#: app/templates/job.html:64
 msgid "This page updates automatically. You can leave and come back later."
 msgstr ""
 
-#: app/templates/job.html:61
+#: app/templates/job.html:68
 msgid "Analysis failed."
 msgstr ""
 
-#: app/templates/job.html:67
+#: app/templates/job.html:74
 msgid "Analysis complete."
 msgstr ""
 
-#: app/templates/job.html:67
+#: app/templates/job.html:74
 msgid ""
 "Unique in area counts distinct temporary person tracks observed inside "
 "the marked area. Verify disputed numbers against the original; this is "
 "not an identity or legal finding."
 msgstr ""
 
-#: app/templates/job.html:72
+#: app/templates/job.html:79
 msgid "Download report (JSON)"
 msgstr ""
 
-#: app/templates/job.html:80
+#: app/templates/job.html:87
 msgid "Counting area"
 msgstr ""
 
-#: app/templates/job.html:82
+#: app/templates/job.html:89
 msgid "The four-point area used for this analysis."
 msgstr ""
 
-#: app/templates/job.html:87
+#: app/templates/job.html:94
 msgid ""
 "Tip: use the player to review the footage. The annotated result appears "
 "below when ready."
 msgstr ""
 
-#: app/templates/job.html:93
+#: app/templates/job.html:100
 msgid "Annotated result video"
 msgstr ""
 
-#: app/templates/job.html:94
+#: app/templates/job.html:101
 msgid "Green boxes = inside the counting area"
 msgstr ""
 

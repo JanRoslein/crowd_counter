@@ -1,5 +1,8 @@
 """Frontend content contracts for the public-safety, open-source deployment."""
 
+import re
+from pathlib import Path
+
 import pytest
 
 from app import create_app
@@ -19,6 +22,17 @@ def client(tmp_path):
     app.config.update(TESTING=True)
     with app.test_client() as test_client:
         yield test_client
+
+
+def test_templates_do_not_contain_single_brace_gettext_remnants():
+    templates_dir = Path(__file__).resolve().parent.parent / "app/templates"
+    malformed = []
+    pattern = re.compile(r"(?<!\{)\{ _\(")
+    for template in templates_dir.glob("*.html"):
+        for lineno, line in enumerate(template.read_text(encoding="utf-8").splitlines(), start=1):
+            if pattern.search(line):
+                malformed.append(f"{template.name}:{lineno}: {line.strip()}")
+    assert not malformed, "Malformed Jinja gettext (use {{ _('...') }}):\n" + "\n".join(malformed)
 
 
 def test_landing_is_public_safety_open_source_without_pricing_or_stories(client):

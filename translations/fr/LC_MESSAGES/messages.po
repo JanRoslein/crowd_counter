@@ -2236,3 +2236,30 @@ msgid ""
 msgstr ""
 "Worker local ; vidéo non envoyée à une API tiers. Vérification humaine "
 "requise."
+
+msgid "ID"
+msgstr "ID"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "Created"
+msgstr "Créé"
+
+msgid "Remove"
+msgstr "Supprimer"
+
+msgid "Remove video + results"
+msgstr "Supprimer la vidéo + les résultats"
+
+msgid "Remove this video and its analysis results."
+msgstr "Supprimer cette vidéo et ses résultats d’analyse."
+
+msgid "Remove this video and its analysis results? This cannot be undone."
+msgstr "Supprimer cette vidéo et ses résultats d’analyse ? Cette action est irréversible."
+
+msgid "Removed %(name)s and its analysis result."
+msgstr "%(name)s et ses résultats d’analyse ont été supprimés."

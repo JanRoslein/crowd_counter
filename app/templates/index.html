@@ -116,11 +116,11 @@
         <table class="table">
           <thead>
             <tr>
-              <th>{ _('ID') }</th>
-              <th>{ _('File') }</th>
-              <th>{ _('Status') }</th>
-              <th>{ _('Unique in area') }</th>
-              <th>{ _('Created') }</th>
+              <th>{{ _('ID') }}</th>
+              <th>{{ _('File') }}</th>
+              <th>{{ _('Status') }}</th>
+              <th>{{ _('Unique in area') }}</th>
+              <th>{{ _('Created') }}</th>
               <th><span class="sr-only">{{ _('Actions') }}</span></th>
             </tr>
           </thead>
@@ -132,7 +132,18 @@
               <td><span class="badge badge-{{ job.status }}">{{ status_label(job.status) }}</span></td>
               <td>{% if job.unique_count is not none %}<strong>{{ job.unique_count }}</strong>{% else %}<span class="muted">—</span>{% endif %}</td>
               <td class="muted small">{{ job.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
-              <td><a class="btn btn-ghost btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ _('Open') }}</a></td>
+              <td>
+                <div class="btn-row">
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('main.job_detail', job_id=job.id) }}">{{ _('Open') }}</a>
+                  <form method="post" action="{{ url_for('main.delete_job', job_id=job.id) }}" class="inline-form" data-preserve-scroll
+                        onsubmit='return confirm({{ _('Remove this video and its analysis results? This cannot be undone.') | tojson }});'>
+                    <input type="hidden" name="next" value="{{ request.path }}{{ ('?' + request.query_string.decode()) if request.query_string else '' }}">
+                    <button type="submit" class="btn btn-danger btn-sm" title="{{ _('Remove this video and its analysis results.') }}">
+                      {{ _('Remove') }}
+                    </button>
+                  </form>
+                </div>
+              </td>
             </tr>
             {% endfor %}
           </tbody>

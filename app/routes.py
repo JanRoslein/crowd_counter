@@ -31,6 +31,7 @@ from .i18n import (
     safe_next_url,
 )
 from .models import AnalysisJob, User
+from .storage import remove_job_files
 
 main_bp = Blueprint("main", __name__)
 
@@ -244,6 +245,30 @@ def job_detail(job_id: int):
     job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
     roi = json.loads(job.roi_json)
     return render_template("job.html", job=job, roi=roi)
+
+
+@main_bp.route("/jobs/<int:job_id>/delete", methods=["POST"])
+@login_required
+def delete_job(job_id: int):
+    """Remove an uploaded video track together with its analysis result.
+
+    Deletes the original upload, any normalized + annotated videos, the JSON
+    report, and the database record. Only the owning user can remove a job;
+    unknown or foreign job ids return 404. Missing files on disk are ignored.
+    """
+    job = AnalysisJob.query.filter_by(id=job_id, user_id=current_user.id).first_or_404()
+    original_filename = job.original_filename
+
+    upload_dir = Path(current_app.config["UPLOAD_DIR"])
+    result_dir = Path(current_app.config["RESULT_DIR"])
+    remove_job_files(job, upload_dir, result_dir)
+
+    db.session.delete(job)
+    db.session.commit()
+
+    flash(_("Removed %(name)s and its analysis result.", name=original_filename), "success")
+    next_url = safe_next_url(request.form.get("next"), url_for("main.dashboard"))
+    return redirect(next_url)
 
 
 @main_bp.route("/jobs/<int:job_id>/status")

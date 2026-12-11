@@ -2168,3 +2168,30 @@ msgid ""
 msgstr ""
 "Worker local ; vídeo no enviado a API tiers. Verificación humana "
 "requerida."
+
+msgid "ID"
+msgstr "ID"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Created"
+msgstr "Creado"
+
+msgid "Remove"
+msgstr "Eliminar"
+
+msgid "Remove video + results"
+msgstr "Eliminar vídeo + resultados"
+
+msgid "Remove this video and its analysis results."
+msgstr "Eliminar este vídeo y sus resultados de análisis."
+
+msgid "Remove this video and its analysis results? This cannot be undone."
+msgstr "¿Eliminar este vídeo y sus resultados de análisis? No se puede deshacer."
+
+msgid "Removed %(name)s and its analysis result."
+msgstr "Se han eliminado %(name)s y sus resultados de análisis."
