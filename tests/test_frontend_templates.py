@@ -35,6 +35,24 @@ def test_templates_do_not_contain_single_brace_gettext_remnants():
     assert not malformed, "Malformed Jinja gettext (use {{ _('...') }}):\n" + "\n".join(malformed)
 
 
+def test_logo_asset_is_used_in_header_and_footer(client):
+    logo_path = Path(__file__).resolve().parent.parent / "app/static/img/logo.png"
+    assert logo_path.is_file()
+
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.data.decode()
+    logo_tag = '<img class="brand-logo" src="/static/img/logo.png" alt="" width="512" height="575">'
+
+    header_start = html.index('<header class="site-nav"')
+    header_end = html.index("</header>")
+    assert logo_tag in html[header_start:header_end]
+
+    footer_start = html.index('<footer class="site-footer"')
+    footer_end = html.index("</footer>")
+    assert logo_tag in html[footer_start:footer_end]
+
+
 def test_landing_is_public_safety_open_source_without_pricing_or_stories(client):
     response = client.get("/")
     assert response.status_code == 200
