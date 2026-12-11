@@ -119,6 +119,30 @@ Services:
 Uploads and results are bind-mounted from the project folder. Model weights are
 baked into the image, so the containers work without the host `weights/` folder.
 
+### NVIDIA Blackwell + CUDA 13.*
+
+`Dockerfile.cuda13` + `docker-compose.cuda13.yml` build a GPU image for NVIDIA
+Blackwell GPUs on CUDA 13.* (PyTorch `cu130`, torch 2.12 + torchvision 0.27;
+CUDA 13.0 base image). Targets include Blackwell data-center (B100/B200, GB200, GB300/B300) and
+consumer / workstation Blackwell (RTX 50xx, RTX PRO Blackwell; `sm_120`).
+Verify exact per-GPU kernel coverage with
+`python -c "import torch; print(torch.cuda.get_arch_list())"`.
+
+Requirements: NVIDIA Blackwell GPU, NVIDIA Container Toolkit, and a host
+driver that supports CUDA 13.* (Linux R580+; check `nvidia-smi`). Verify GPU
+injection with `docker run --gpus all nvidia/cuda:13.0.0-base-ubuntu22.04 nvidia-smi`.
+
+```bash
+cp .env.example .env   # set SECRET_KEY
+docker compose -f docker-compose.cuda13.yml up --build
+```
+
+The worker uses `DEVICE=0` (first CUDA GPU), `INFERENCE_HALF=1` (FP16 on
+Blackwell), `concurrency=1`, and reserves all NVIDIA GPUs; restrict visible
+GPUs with `count: N` or `device_ids` in `docker-compose.cuda13.yml`. No CPU
+wheels are installed; Blackwell needs a CUDA-13-capable driver, not just CUDA
+toolkit on the host.
+
 ## 4) Run locally without Docker (dev)
 
 You still need Postgres + Redis running, and ffmpeg installed.

@@ -1,0 +1,76 @@
+# CUDA 13.* inference image for NVIDIA Blackwell GPUs.
+#
+# Blackwell targets on CUDA 13.*; cu130 wheels ship Blackwell kernels.
+#   - Blackwell data center: B100 / B200 / GB200 (sm_100); B300 / GB300
+#     (Blackwell Ultra); verify `torch.cuda.get_arch_list()` for your exact GPU
+#     (CUDA 13.2 cu132 PyTorch builds add expanded Blackwell coverage)
+#   - Blackwell consumer / workstation: RTX 5090 / 5080 / 5070, RTX PRO 6000
+#     Blackwell, RTX PRO 4500 Blackwell, ... (sm_120)
+#
+# Requirements on the host:
+#   - NVIDIA Blackwell GPU
+#   - NVIDIA driver that supports CUDA 13.* (Linux R580+; CUDA 13.0 needs
+#     >= 580.65.06); check `nvidia-smi`
+#   - NVIDIA Container Toolkit; check `docker run --gpus all nvidia/cuda:13.0.0-base-ubuntu22.04 nvidia-smi`
+#
+# Build:   docker build -f Dockerfile.cuda13 -t crowd-counter:cuda13-blackwell .
+# Run:     docker run --gpus all ...          (or compose -f docker-compose.cuda13.yml)
+#
+# CUDA runtime libraries are also shipped inside the PyTorch pip wheels; the
+# NVIDIA base image provides the CUDA 13 runtime environment and container hooks.
+FROM nvidia/cuda:13.0.0-runtime-ubuntu22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+WORKDIR /app
+
+# System deps: Python 3.11, ffmpeg for video conversion, libgl/libglib for opencv
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    software-properties-common \
+    ca-certificates \
+    curl \
+    ffmpeg \
+    libgl1 \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    && add-apt-repository ppa:deadsnakes/ppa \
+    && apt-get update && apt-get install -y --no-install-recommends \
+    python3.11 \
+    python3.11-venv \
+    python3.11-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Use isolated virtualenv to avoid conflicts with system Python packages
+RUN python3.11 -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+# PyTorch CUDA 13.0 (cu130) wheels for Blackwell. Blackwell requires CUDA >= 12.8;
+# CUDA 13.* is the recommended target. Keep torch/torchvision versions in sync.
+RUN pip install --upgrade pip && \
+    pip install --index-url https://download.pytorch.org/whl/cu130 \
+        torch==2.12.0 torchvision==0.27.0
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install -r /app/requirements.txt
+
+COPY . /app
+
+# Bake the model weights into the image. If weights/ already contains the
+# VisDrone fine-tune this is a no-op; otherwise it is downloaded at build time
+# so the worker never downloads weights at runtime.
+RUN python scripts/download_weights.py
+
+# Compile translation catalogs (.po -> .mo) for Flask-Babel.
+RUN pybabel compile -d translations
+
+RUN mkdir -p /app/uploads /app/results /app/weights
+
+EXPOSE 5000
+
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "300", "wsgi:app"]

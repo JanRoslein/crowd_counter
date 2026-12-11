@@ -1,0 +1,108 @@
+# CUDA 13.* + NVIDIA Blackwell GPU deployment.
+#
+# Targets Blackwell GPUs (B100 / B200 / B300, GB200 / GB300, RTX 50xx,
+# RTX PRO Blackwell, ...). Requires an NVIDIA driver that supports CUDA 13.*
+# (Linux R580+ for CUDA 13.0; check `nvidia-smi`) and NVIDIA Container Toolkit.
+#
+#   cp .env.example .env   # set SECRET_KEY
+#   docker compose -f docker-compose.cuda13.yml up --build
+#
+# To restrict which GPUs are visible, replace `count: all` in the GPU
+# reservations with `count: N` or `device_ids: ["0", "1", ...]`.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-crowd_counter}
+      POSTGRES_USER: ${POSTGRES_USER:-crowd}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crowd}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crowd} -d ${POSTGRES_DB:-crowd_counter}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.cuda13
+    command: gunicorn --bind 0.0.0.0:5000 --workers 2 --timeout 300 wsgi:app
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-crowd}:${POSTGRES_PASSWORD:-crowd}@db:5432/${POSTGRES_DB:-crowd_counter}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/visdrone-yolov8m.pt}
+      MAX_DET: ${MAX_DET:-500}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - ./uploads:/app/uploads
+      - ./results:/app/results
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.cuda13
+    command: celery -A app.tasks.celery worker --loglevel=info --concurrency=1
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-crowd}:${POSTGRES_PASSWORD:-crowd}@db:5432/${POSTGRES_DB:-crowd_counter}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      YOLO_MODEL_PATH: ${YOLO_MODEL_PATH:-/app/weights/visdrone-yolov8m.pt}
+      MAX_DET: ${MAX_DET:-500}
+      # Inference device: "0" = first CUDA GPU; set to a specific id or list
+      # (e.g. "1", "0,1" is not supported per-worker; run more workers instead).
+      # FP16 on Blackwell CUDA (~2x throughput); set INFERENCE_HALF=0 to disable.
+      DEVICE: ${DEVICE:-0}
+      INFERENCE_HALF: ${INFERENCE_HALF:-1}
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - ./uploads:/app/uploads
+      - ./results:/app/results
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  postgres_data:
+  redis_data:
