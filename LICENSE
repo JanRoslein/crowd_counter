@@ -1,0 +1,129 @@
+MIT License
+
+Copyright (c) 2026 Crowd Counter contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+THIRD-PARTY SOFTWARE NOTICES
+--------------------------------------------------------------------------------
+
+This project depends on third-party frameworks, libraries, and tools. Each
+component remains licensed under its own respective license. When redistributing
+or deploying this project, you must comply with the licenses of all third-party
+components you include.
+
+Core runtime / framework dependencies (non-exhaustive):
+
+- Python (PSF License)
+- Flask (BSD-3-Clause)
+- Flask-Babel (BSD-3-Clause)
+- Flask-Login (MIT License)
+- Flask-SQLAlchemy (BSD-3-Clause)
+- SQLAlchemy (MIT License)
+- Werkzeug (BSD-3-Clause)
+- Jinja2 (BSD-3-Clause)
+- Celery (BSD License)
+- Redis / redis-py (MIT License)
+- Gunicorn (MIT License)
+- python-dotenv (BSD-3-Clause)
+- requests (Apache-2.0)
+- NumPy (BSD-3-Clause)
+- OpenCV / opencv-python-headless (Apache-2.0)
+- Ultralytics YOLO (AGPL-3.0) — see important note below
+- lapx (MIT License)
+- PyTorch / torchvision (BSD-style license)
+- FFmpeg (LGPL-2.1+ / GPL-2.0+ depending on build options; this project invokes
+  ffmpeg as an external tool)
+- PostgreSQL / psycopg2-binary (LGPL-3.0 with OpenSSL exception, for
+  psycopg2-binary)
+- Docker / Docker Compose (separate licenses; used for deployment)
+
+Important Ultralytics note:
+This project uses Ultralytics YOLO for detection/tracking. Ultralytics is
+licensed under AGPL-3.0 (with a commercial license available from Ultralytics).
+If you modify, distribute, or provide this software as a network service in a way
+that includes Ultralytics or derivative works covered by AGPL-3.0, you are
+responsible for complying with AGPL-3.0 obligations (including making the
+corresponding source available as required by that license) unless you have a
+separate commercial license from Ultralytics.
+
+--------------------------------------------------------------------------------
+MODEL WEIGHTS NOTICE
+--------------------------------------------------------------------------------
+
+This repository does NOT claim ownership of third-party pretrained/fine-tuned
+model weights. Model weights are subject to their own upstream licenses, dataset
+terms, and usage restrictions.
+
+Weight used by this project (default detector):
+
+- File name (local): weights/visdrone-yolov8m.pt
+- Model: YOLOv8m fine-tuned on VisDrone-DET (aerial/drone people detection)
+- Download source used by scripts/download_weights.py:
+  https://huggingface.co/dronefreak/visdrone-yolov8m (best.pt)
+- Upstream model page: https://huggingface.co/dronefreak/visdrone-yolov8m
+- Upstream model license (as published on the model card): AGPL-3.0
+- Base model: Ultralytics YOLOv8m (AGPL-3.0)
+- Dataset: VisDrone-DET (Zhu et al., "Vision Meets Drones: A Challenge")
+
+VisDrone dataset restriction note:
+The VisDrone dataset is published by the VisDrone authors under CC BY-NC-SA 3.0
+(non-commercial research use only), as noted by the upstream model/dataset
+documentation. This restriction may apply to models trained on VisDrone data.
+Users are responsible for verifying that their intended use (including
+operational, commercial, or public-safety deployment) complies with the
+applicable dataset, model, and software licenses and their organization's
+policies.
+
+No warranty is provided for model accuracy. Detection/tracking/count outputs are
+assistive estimates and must be verified manually before operational use.
+
+--------------------------------------------------------------------------------
+ACKNOWLEDGEMENT / SPECIAL RECOGNITION
+--------------------------------------------------------------------------------
+
+Special recognition and praise is given to:
+
+- Yaowu Fan (fyw1999) and the MovingDroneCrowd project / repository:
+  https://github.com/fyw1999/MovingDroneCrowd.git
+
+This project acknowledges and appreciates the MovingDroneCrowd / MovingDroneCrowd++
+work by Yaowu Fan and collaborators (Video Individual Counting for Moving Drones,
+ICCV 2025 Highlight; and the extended Video Individual Counting and Tracking from
+Moving Drones benchmark/methods work). Their open research contribution to
+drone-based crowd analysis, counting, and tracking is sincerely recognized and
+praised.
+
+Per project attribution request, MovingDroneCrowd (fyw1999) is credited and
+recognized for YOLOv8 fine-tune / drone-crowd model author contribution context:
+https://github.com/fyw1999/MovingDroneCrowd.git
+
+If you use or build upon this repository, please also retain upstream
+attribution and citations required by the referenced works and model sources.
+
+References / upstream works:
+
+- MovingDroneCrowd repository: https://github.com/fyw1999/MovingDroneCrowd
+- Fan et al., "Video Individual Counting for Moving Drones", ICCV 2025.
+- Fan et al., "Video Individual Counting and Tracking from Moving Drones:
+  A Benchmark and Methods", arXiv:2601.12500.
+- VisDrone-DET dataset: Zhu et al., "Vision Meets Drones: A Challenge".
+- dronefreak/visdrone-yolov8m (Hugging Face): https://huggingface.co/dronefreak/visdrone-yolov8m
+- Ultralytics YOLOv8: https://github.com/ultralytics/ultralytics
